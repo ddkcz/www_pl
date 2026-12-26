@@ -25,9 +25,8 @@ button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:10px;flex-wrap:wrap
 @media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:repeat(2,1fr)}header{display:block}.tag{display:inline-block;margin-top:8px}}
 </style>
 </head>
-<body><main class="shell" id="app">
+<body><main class="shell">
 <header><div><div class="eyebrow">SYSTEM ZGŁOSZEŃ / OSTATNIA INSTANCJA</div><h1>OSTATNIA INSTANCJA</h1><div class="muted">Sama przeciwko wszystkim. Ale za to jednogłośnie.</div></div><div class="tag">STATUS: NADZWYCZAJNY</div></header>
-<nav class="tabs" id="tabs"><button type="button" class="active" data-view="submit">ZŁÓŻ ZGŁOSZENIE</button><button type="button" data-view="screen">EKRAN NA ŻYWO</button></nav>
 <section id="submitView" class="grid">
 <div class="panel"><div class="eyebrow">Formularz / OI-01</div><h2>Zgłoszenie naruszenia godności</h2>
 <form id="reportForm">
@@ -40,18 +39,8 @@ button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:10px;flex-wrap:wrap
 <div class="row"><button id="sendBtn" type="submit">PRZEKAŻ DO INSTANCJI</button><span id="formStatus" class="notice" role="status"></span></div>
 </form></div>
 <div class="panel"><div class="eyebrow">Instrukcja kancelaryjna</div><h2>Jak to działa?</h2>
-<p>1. Wypełnij formularz i wyślij zgłoszenie.</p><p>2. Zgłoszenie pojawi się na wspólnym ekranie imprezy.</p><p>3. Każdy może śledzić rozwój sytuacji w czasie rzeczywistym.</p>
-<div class="notice">Nie wpisuj prawdziwych nazwisk, danych osobowych ani poufnych informacji służbowych. Zgłoszenia są publicznie widoczne na ekranie wydarzenia.</div>
-<div style="margin-top:20px" class="row"><a class="button secondary" href="?screen=1" target="_blank" rel="noopener">OTWÓRZ DRUGI EKRAN ↗</a></div>
-</div></section>
-<section id="screenView" class="hidden">
-<div class="grid">
-<div class="panel wide"><div class="row" style="justify-content:space-between"><div><div class="eyebrow">Tablica operacyjna / transmisja na żywo</div><h2>Rejestr zgłoszeń</h2></div><div class="tag" id="liveState">ŁĄCZENIE…</div></div>
-<div class="stats"><div class="stat"><span class="muted">Zgłoszenia</span><strong id="count">0</strong></div><div class="stat"><span class="muted">Śr. oburzenie</span><strong id="average">—</strong></div><div class="stat"><span class="muted">Najczęstsza kategoria</span><strong id="topCategory" style="font-size:18px">—</strong></div><div class="stat"><span class="muted">Stan systemu</span><strong id="systemState" style="font-size:18px">SPOKÓJ</strong></div></div>
-</div>
-<div class="panel"><div class="eyebrow">Struktura kryzysu</div><h2>Kategorie</h2><div id="categoryStats" class="notice">Oczekiwanie na dane…</div></div>
-<div class="panel"><div class="eyebrow">Ranking</div><h2>Osoby wyróżnione i zgłoszone</h2><div id="peopleRanking" class="notice">Oczekiwanie na dane…</div></div>
-<div class="panel wide"><div class="eyebrow">Ostatnie decyzje</div><h2>Napływające sprawy</h2><div id="reports"><div class="empty">Oczekiwanie na pierwsze zgłoszenie…</div></div></div>
+<p>1. Wypełnij formularz i wyślij zgłoszenie.</p><p>2. Zgłoszenie trafi do panelu Instancji.</p><p>3. Rozwój sytuacji widzą tylko osoby z linkiem do panelu.</p>
+<div class="notice">Nie wpisuj prawdziwych nazwisk, danych osobowych ani poufnych informacji służbowych. Zgłoszenia będą widoczne dla osób obsługujących panel i na ekranie wydarzenia.</div>
 </div></section>
 </main>
 <script type="module">
@@ -65,21 +54,6 @@ const TARGET_CATEGORIES = ['Donos','Pochwała'];
 
 const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
-const screenOnly = new URLSearchParams(location.search).get('screen') === '1';
-let reports = [];
-
-if (screenOnly) {
-  $('submitView').classList.add('hidden'); $('tabs').classList.add('hidden');
-  $('screenView').classList.remove('hidden'); document.body.classList.add('screen');
-} else {
-  $('tabs').addEventListener('click', e => {
-    const b=e.target.closest('button[data-view]'); if(!b)return;
-    document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));
-    $('submitView').classList.toggle('hidden',b.dataset.view!=='submit');
-    $('screenView').classList.toggle('hidden',b.dataset.view!=='screen');
-    if(b.dataset.view==='screen') refreshReports();
-  });
-}
 
 function levelFor(n){
   return n>=10 ? ['STRAJK','Punkt krytyczny — uruchomiono tryb strajkowy','var(--red)'] :
@@ -112,43 +86,6 @@ updateSeverity();
 updateTargetField();
 
 const cleanName = s => String(s??'').trim().replace(/\s+/g,' ');
-function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-
-function renderPeopleRanking(){
-  const people=new Map();
-  reports.forEach(r=>{
-    if(!TARGET_CATEGORIES.includes(r.category)) return;
-    const name=cleanName(r.target_person); if(!name)return;
-    const key=name.toLocaleLowerCase('pl-PL'); // "Ania", "ania" i "ANIA" to jedna osoba
-    if(!people.has(key)) people.set(key,{name,good:0,bad:0});
-    people.get(key)[r.category==='Pochwała'?'good':'bad']++;
-  });
-  const entries=[...people.values()].sort((a,b)=>(b.good+b.bad)-(a.good+a.bad)||a.name.localeCompare(b.name,'pl'));
-  $('peopleRanking').innerHTML=entries.length?entries.map(p=>`<div class="person-rank"><span>${escapeHtml(p.name)}</span><b><span class="rank-good">👍 ${p.good}</span> &nbsp; <span class="rank-bad">⚑ ${p.bad}</span></b></div>`).join(''):'Brak wskazanych osób. Pochwały i donosy utworzą ranking.';
-}
-function render(){
-  const total=reports.length;
-  const avg=total?reports.reduce((a,r)=>a+Number(r.severity),0)/total:null;
-  const counts={}; reports.forEach(r=>counts[r.category]=(counts[r.category]||0)+1);
-  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
-  $('count').textContent=total;
-  $('average').textContent=avg===null?'—':avg.toFixed(1);
-  $('topCategory').textContent=sorted[0]?sorted[0][0]:'—';
-  $('systemState').textContent=avg===null?'SPOKÓJ':avg>=8?'STRAJK':avg>=6?'KRYZYS':avg>=4?'NAPIĘCIE':'SPOKÓJ';
-  $('categoryStats').innerHTML=sorted.map(([k,v])=>`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>${escapeHtml(k)}</span><b>${v}</b></div><div class="bar"><i style="width:${100*v/total}%"></i></div></div>`).join('')||'Brak danych.';
-  $('reports').innerHTML=total?reports.slice(0,150).map(r=>`<article class="report"><div class="reporttop"><span class="pill">${escapeHtml(r.category)}</span><span class="sev">OBURZENIE ${Number(r.severity)}/10</span></div><h3>${escapeHtml(r.title)}</h3>${r.target_person?`<div class="notice">${r.category==='Pochwała'?'KOGO CHWALĄ':'NA KOGO'}: <b>${escapeHtml(r.target_person)}</b></div>`:''}<p>${escapeHtml(r.description)}</p><div class="notice">${escapeHtml(r.nickname||'Anonimowy sygnalista')} · ${new Date(r.created_at).toLocaleString('pl-PL')}</div></article>`).join(''):'<div class="empty">Brak zgłoszeń. System podejrzanie spokojny.</div>';
-  renderPeopleRanking();
-}
-async function refreshReports(){
-  const {data,error}=await db.from('event_reports').select('id,created_at,category,title,description,severity,nickname,target_person').eq('event_code',EVENT_CODE).order('created_at',{ascending:false}).limit(1000);
-  if(error){
-    $('liveState').textContent='BŁĄD POŁĄCZENIA';
-    if(!reports.length) $('reports').innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';
-    return;
-  }
-  reports=data||[]; render(); $('liveState').textContent='NA ŻYWO';
-}
-
 $('reportForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const category=$('category').value;
@@ -167,10 +104,6 @@ $('reportForm').addEventListener('submit',async e=>{
   if(error){$('formStatus').textContent='Nie udało się wysłać: '+error.message;return;}
   $('reportForm').reset(); updateSeverity(); updateTargetField();
   $('formStatus').textContent='Przyjęto. Wniosek otrzymał bieg.';
-  refreshReports();
 });
 
-refreshReports();
-db.channel('public-event-reports').on('postgres_changes',{event:'*',schema:'public',table:'event_reports',filter:`event_code=eq.${EVENT_CODE}`},()=>refreshReports()).subscribe();
-setInterval(refreshReports,15000);
 </script></body></html>
