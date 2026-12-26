@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#009fe3">
+<title>OSTATNIA INSTANCJA</title>
+<style>
+:root{--bg:#f2f8fb;--panel:#ffffff;--panel2:#e8f5fb;--line:#c9e3ef;--text:#173747;--muted:#557585;--accent:#009fe3;--amber:#e49a21;--red:#d94747;--green:#16865b;--deep:#005b85}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(#009fe322 1px,transparent 1px),linear-gradient(90deg,#009fe322 1px,transparent 1px);background-size:28px 28px}
+.shell{max-width:1120px;margin:auto;padding:24px 18px 60px;position:relative}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+.eyebrow,.meta,.muted{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.05;margin:6px 0}h2{font-size:21px;margin:0 0 14px}
+.tag{border:1px solid var(--accent);color:var(--deep);padding:5px 9px;border-radius:4px;font-size:11px;letter-spacing:.08em;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{min-width:0;background:linear-gradient(145deg,#ffffff,#f5fbfe);border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:0 10px 28px #005b8512}
+.wide{grid-column:1/-1}.field{margin:12px 0}label{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+input,select,textarea{width:100%;background:#f8fcfe;border:1px solid var(--line);border-radius:6px;color:var(--text);padding:11px;outline:none;font:inherit}textarea{min-height:110px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+button,.button{background:var(--accent);color:#ffffff;border:0;border-radius:6px;padding:11px 15px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.secondary,.button.secondary{background:#e5f3f9;color:var(--text);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{min-width:0;overflow-wrap:anywhere;background:#f4fafe;border:1px solid var(--line);border-radius:7px;padding:13px}.stat strong{font-size:27px;display:block;color:var(--accent);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{background:#e5f3f9;color:var(--muted);border:1px solid var(--line)}.tabs button.active{background:var(--accent);color:#ffffff}
+.report{padding:13px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.report:last-child{border:0}.reporttop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.pill{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:3px 8px;color:var(--amber);text-transform:uppercase;letter-spacing:.04em}.report h3{margin:7px 0 4px;font-size:16px}.report p{margin:4px 0;color:#365969;white-space:pre-wrap}.sev{color:var(--amber);font-weight:700}.empty{color:var(--muted);padding:22px 0}.notice{font-size:13px;color:var(--muted)}.hidden{display:none!important}.bar{height:7px;background:#e1eef4;border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--accent)}.screen header{align-items:center}.screen h1{font-size:clamp(28px,4vw,42px)}
+.severity-track{height:10px;margin-top:10px}.severity-track i{transition:width .15s,background .15s;background:var(--amber)}.severity-caption{justify-content:space-between;margin-top:7px}.severity-caption strong{color:var(--amber);letter-spacing:.06em}.person-rank{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.person-rank span:first-child{min-width:0;overflow-wrap:anywhere}.person-rank b{white-space:nowrap;font-variant-numeric:tabular-nums}.person-rank:last-child{border:0}.rank-good{color:var(--green)}.rank-bad{color:var(--red)}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:repeat(2,1fr)}header{display:block}.tag{display:inline-block;margin-top:8px}}
+</style>
+</head>
+<body><main class="shell" id="app">
+<header><div><div class="eyebrow">SYSTEM ZGŁOSZEŃ / OSTATNIA INSTANCJA</div><h1>OSTATNIA INSTANCJA</h1><div class="muted">Sama przeciwko wszystkim. Ale za to jednogłośnie.</div></div><div class="tag">STATUS: NADZWYCZAJNY</div></header>
+<nav class="tabs" id="tabs"><button type="button" class="active" data-view="submit">ZŁÓŻ ZGŁOSZENIE</button><button type="button" data-view="screen">EKRAN NA ŻYWO</button></nav>
+<section id="submitView" class="grid">
+<div class="panel"><div class="eyebrow">Formularz / OI-01</div><h2>Zgłoszenie naruszenia godności</h2>
+<form id="reportForm">
+<div class="field"><label for="category">Rodzaj sprawy</label><select id="category" required><option value="Incydent">Incydent</option><option value="Pochwała">Pochwała</option><option value="Nadmiernie dobra atmosfera">Nadmiernie dobra atmosfera</option><option value="Skarga">Skarga</option><option value="Wniosek">Wniosek</option><option value="Donos">Donos</option></select></div>
+<div class="field hidden" id="targetField"><label for="targetPerson" id="targetLabel">Na kogo</label><input id="targetPerson" maxlength="80" placeholder="Pseudonim lub imię osoby"></div>
+<div class="field"><label for="title">Tytuł sprawy</label><input id="title" maxlength="90" placeholder="Np. Podejrzanie pozytywna współpraca" required></div>
+<div class="field"><label for="description">Opis zdarzenia</label><textarea id="description" maxlength="1200" placeholder="Prosimy opisać naruszenie. Emocje są dopuszczalne, załączniki mentalne nie." required></textarea></div>
+<div class="field"><label for="severity">Poziom oburzenia: <strong id="sevValue">5</strong>/10</label><input id="severity" type="range" min="1" max="10" value="5" style="padding:0"><div class="bar severity-track"><i id="severityBar" style="width:44.4%"></i></div><div class="row severity-caption"><strong id="severityIndicator">NAPIĘCIE</strong><span id="severityHint" class="notice">Sytuacja wymaga uwagi</span></div></div>
+<div class="field"><label for="nickname">Pseudonim (opcjonalnie)</label><input id="nickname" maxlength="32" placeholder="Anonimowy sygnalista"></div>
+<div class="row"><button id="sendBtn" type="submit">PRZEKAŻ DO INSTANCJI</button><span id="formStatus" class="notice" role="status"></span></div>
+</form></div>
+<div class="panel"><div class="eyebrow">Instrukcja kancelaryjna</div><h2>Jak to działa?</h2>
+<p>1. Wypełnij formularz i wyślij zgłoszenie.</p><p>2. Zgłoszenie pojawi się na wspólnym ekranie imprezy.</p><p>3. Każdy może śledzić rozwój sytuacji w czasie rzeczywistym.</p>
+<div class="notice">Nie wpisuj prawdziwych nazwisk, danych osobowych ani poufnych informacji służbowych. Zgłoszenia są publicznie widoczne na ekranie wydarzenia.</div>
+<div style="margin-top:20px" class="row"><a class="button secondary" href="?screen=1" target="_blank" rel="noopener">OTWÓRZ DRUGI EKRAN ↗</a></div>
+</div></section>
+<section id="screenView" class="hidden">
+<div class="grid">
+<div class="panel wide"><div class="row" style="justify-content:space-between"><div><div class="eyebrow">Tablica operacyjna / transmisja na żywo</div><h2>Rejestr zgłoszeń</h2></div><div class="tag" id="liveState">ŁĄCZENIE…</div></div>
+<div class="stats"><div class="stat"><span class="muted">Zgłoszenia</span><strong id="count">0</strong></div><div class="stat"><span class="muted">Śr. oburzenie</span><strong id="average">—</strong></div><div class="stat"><span class="muted">Najczęstsza kategoria</span><strong id="topCategory" style="font-size:18px">—</strong></div><div class="stat"><span class="muted">Stan systemu</span><strong id="systemState" style="font-size:18px">SPOKÓJ</strong></div></div>
+</div>
+<div class="panel"><div class="eyebrow">Struktura kryzysu</div><h2>Kategorie</h2><div id="categoryStats" class="notice">Oczekiwanie na dane…</div></div>
+<div class="panel"><div class="eyebrow">Ranking</div><h2>Osoby wyróżnione i zgłoszone</h2><div id="peopleRanking" class="notice">Oczekiwanie na dane…</div></div>
+<div class="panel wide"><div class="eyebrow">Ostatnie decyzje</div><h2>Napływające sprawy</h2><div id="reports"><div class="empty">Oczekiwanie na pierwsze zgłoszenie…</div></div></div>
+</div></section>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://phjducnmyxwfohfjipfq.supabase.co';
+// Klucz "publishable" może być w kodzie strony. Dostępu pilnują reguły RLS w bazie.
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ZSDE0k97b4TTa53xYjfO2Q_A5ecKEpu';
+const EVENT_CODE = 'SWIETA-2026';
+const TARGET_CATEGORIES = ['Donos','Pochwała'];
+
+const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+const screenOnly = new URLSearchParams(location.search).get('screen') === '1';
+let reports = [];
+
+if (screenOnly) {
+  $('submitView').classList.add('hidden'); $('tabs').classList.add('hidden');
+  $('screenView').classList.remove('hidden'); document.body.classList.add('screen');
+} else {
+  $('tabs').addEventListener('click', e => {
+    const b=e.target.closest('button[data-view]'); if(!b)return;
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));
+    $('submitView').classList.toggle('hidden',b.dataset.view!=='submit');
+    $('screenView').classList.toggle('hidden',b.dataset.view!=='screen');
+    if(b.dataset.view==='screen') refreshReports();
+  });
+}
+
+function levelFor(n){
+  return n>=10 ? ['STRAJK','Punkt krytyczny — uruchomiono tryb strajkowy','var(--red)'] :
+    n>=8 ? ['ALARM','Bardzo wysokie oburzenie','var(--red)'] :
+    n>=6 ? ['KRYZYS','Wysokie oburzenie','var(--amber)'] :
+    n>=4 ? ['NAPIĘCIE','Sytuacja wymaga uwagi','var(--amber)'] :
+    ['SPOKÓJ','Niskie oburzenie','var(--green)'];
+}
+function updateSeverity(){
+  const n=Number($('severity').value);
+  const [name,hint,color]=levelFor(n);
+  $('sevValue').textContent=n;
+  $('severityBar').style.width=((n-1)/9*100)+'%';
+  $('severityBar').style.background=color;
+  $('severityIndicator').textContent=name;
+  $('severityIndicator').style.color=color;
+  $('severityHint').textContent=hint;
+}
+function updateTargetField(){
+  const category=$('category').value;
+  const needsTarget=TARGET_CATEGORIES.includes(category);
+  $('targetField').classList.toggle('hidden',!needsTarget);
+  $('targetPerson').required=needsTarget;
+  $('targetLabel').textContent=category==='Pochwała'?'Kogo chwalisz':'Na kogo';
+  if(!needsTarget) $('targetPerson').value='';
+}
+$('severity').addEventListener('input',updateSeverity);
+$('category').addEventListener('change',updateTargetField);
+updateSeverity();
+updateTargetField();
+
+const cleanName = s => String(s??'').trim().replace(/\s+/g,' ');
+function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function renderPeopleRanking(){
+  const people=new Map();
+  reports.forEach(r=>{
+    if(!TARGET_CATEGORIES.includes(r.category)) return;
+    const name=cleanName(r.target_person); if(!name)return;
+    const key=name.toLocaleLowerCase('pl-PL'); // "Ania", "ania" i "ANIA" to jedna osoba
+    if(!people.has(key)) people.set(key,{name,good:0,bad:0});
+    people.get(key)[r.category==='Pochwała'?'good':'bad']++;
+  });
+  const entries=[...people.values()].sort((a,b)=>(b.good+b.bad)-(a.good+a.bad)||a.name.localeCompare(b.name,'pl'));
+  $('peopleRanking').innerHTML=entries.length?entries.map(p=>`<div class="person-rank"><span>${escapeHtml(p.name)}</span><b><span class="rank-good">👍 ${p.good}</span> &nbsp; <span class="rank-bad">⚑ ${p.bad}</span></b></div>`).join(''):'Brak wskazanych osób. Pochwały i donosy utworzą ranking.';
+}
+function render(){
+  const total=reports.length;
+  const avg=total?reports.reduce((a,r)=>a+Number(r.severity),0)/total:null;
+  const counts={}; reports.forEach(r=>counts[r.category]=(counts[r.category]||0)+1);
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  $('count').textContent=total;
+  $('average').textContent=avg===null?'—':avg.toFixed(1);
+  $('topCategory').textContent=sorted[0]?sorted[0][0]:'—';
+  $('systemState').textContent=avg===null?'SPOKÓJ':avg>=8?'STRAJK':avg>=6?'KRYZYS':avg>=4?'NAPIĘCIE':'SPOKÓJ';
+  $('categoryStats').innerHTML=sorted.map(([k,v])=>`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>${escapeHtml(k)}</span><b>${v}</b></div><div class="bar"><i style="width:${100*v/total}%"></i></div></div>`).join('')||'Brak danych.';
+  $('reports').innerHTML=total?reports.slice(0,150).map(r=>`<article class="report"><div class="reporttop"><span class="pill">${escapeHtml(r.category)}</span><span class="sev">OBURZENIE ${Number(r.severity)}/10</span></div><h3>${escapeHtml(r.title)}</h3>${r.target_person?`<div class="notice">${r.category==='Pochwała'?'KOGO CHWALĄ':'NA KOGO'}: <b>${escapeHtml(r.target_person)}</b></div>`:''}<p>${escapeHtml(r.description)}</p><div class="notice">${escapeHtml(r.nickname||'Anonimowy sygnalista')} · ${new Date(r.created_at).toLocaleString('pl-PL')}</div></article>`).join(''):'<div class="empty">Brak zgłoszeń. System podejrzanie spokojny.</div>';
+  renderPeopleRanking();
+}
+async function refreshReports(){
+  const {data,error}=await db.from('event_reports').select('id,created_at,category,title,description,severity,nickname,target_person').eq('event_code',EVENT_CODE).order('created_at',{ascending:false}).limit(1000);
+  if(error){
+    $('liveState').textContent='BŁĄD POŁĄCZENIA';
+    if(!reports.length) $('reports').innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';
+    return;
+  }
+  reports=data||[]; render(); $('liveState').textContent='NA ŻYWO';
+}
+
+$('reportForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const category=$('category').value;
+  const needsTarget=TARGET_CATEGORIES.includes(category);
+  const title=$('title').value.trim();
+  const description=$('description').value.trim();
+  const target=cleanName($('targetPerson').value);
+  if(!title||!description||(needsTarget&&!target)){
+    $('formStatus').textContent='Uzupełnij wymagane pola (same spacje się nie liczą).';
+    return;
+  }
+  const btn=$('sendBtn'); btn.disabled=true; $('formStatus').textContent='Przekazywanie do instancji…';
+  const payload={event_code:EVENT_CODE,category,title,description,severity:Number($('severity').value),nickname:$('nickname').value.trim()||null,target_person:needsTarget?target:null};
+  const {error}=await db.from('event_reports').insert(payload);
+  btn.disabled=false;
+  if(error){$('formStatus').textContent='Nie udało się wysłać: '+error.message;return;}
+  $('reportForm').reset(); updateSeverity(); updateTargetField();
+  $('formStatus').textContent='Przyjęto. Wniosek otrzymał bieg.';
+  refreshReports();
+});
+
+refreshReports();
+db.channel('public-event-reports').on('postgres_changes',{event:'*',schema:'public',table:'event_reports',filter:`event_code=eq.${EVENT_CODE}`},()=>refreshReports()).subscribe();
+setInterval(refreshReports,15000);
+</script></body></html>
