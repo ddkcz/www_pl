@@ -25,6 +25,7 @@ button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:10px;flex-wrap:wrap
 .severity-track{height:10px;margin-top:10px}.severity-track i{transition:width .15s,background .15s;background:var(--amber)}.severity-caption{justify-content:space-between;margin-top:7px}.severity-caption strong{color:var(--amber);letter-spacing:.06em}.person-rank{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.person-rank span:first-child{min-width:0;overflow-wrap:anywhere}.person-rank b{white-space:nowrap;font-variant-numeric:tabular-nums}.person-rank:last-child{border:0}.rank-good{color:var(--green)}.rank-bad{color:var(--red)}
 @media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:repeat(2,1fr)}header{display:block}.tag{display:inline-block;margin-top:8px}}
 #filters button{background:#e5f3f9;color:var(--text);border:1px solid var(--line);padding:7px 11px}#filters button.active{background:var(--accent);color:#fff}
+.verdicts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.verdicts button{background:#e5f3f9;color:var(--text);border:1px solid var(--line);padding:8px 10px;font-size:12px}.verdicts button.active{background:var(--deep);color:#fff}.stamp{display:inline-block;margin:8px 0;padding:4px 12px;border:3px solid var(--red);border-radius:6px;color:var(--red);font-weight:800;font-size:20px;letter-spacing:.08em;transform:rotate(-2deg)}.stamp.ok{border-color:var(--green);color:var(--green)}
 </style>
 </head>
 <body class="screen"><main class="shell">
@@ -38,6 +39,8 @@ button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:10px;flex-wrap:wrap
 <div class="panel"><div class="eyebrow">Ranking</div><h2>Osoby wyróżnione i zgłoszone</h2><div id="peopleRanking" class="notice">Oczekiwanie na dane…</div></div>
 <div class="panel wide"><div class="eyebrow">Ostatnie decyzje</div><h2>Napływające sprawy</h2><div class="row" id="filters" style="margin-bottom:10px"></div>
 <div class="field" style="max-width:260px"><label for="sort">Sortowanie</label><select id="sort"><option value="new">Od najnowszych</option><option value="category">Według rodzaju sprawy</option><option value="severity">Od największego oburzenia</option></select></div>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pending" style="width:auto"> Tylko bez decyzji</label>
+<div id="verdictStatus" class="notice" role="status"></div>
 <div id="reports"><div class="empty">Oczekiwanie na pierwsze zgłoszenie…</div></div></div>
 </div></section>
 </main>
@@ -56,6 +59,7 @@ const $ = id => document.getElementById(id);
 const panelKey = location.hash.slice(1);
 let reports = [];
 let filter = 'all';
+const VERDICTS = ['ODDALAM', 'ODRZUCAM', 'NIECH BĘDZIE', 'WYMAGANA ŁAPÓWKA'];
 
 const cleanName = s => String(s??'').trim().replace(/\s+/g,' ');
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -92,15 +96,28 @@ function renderFilters(counts){
   $('filters').innerHTML=items.map(([value,label,n])=>`<button type="button" data-filter="${escapeHtml(value)}" class="${value===filter?'active':''}">${escapeHtml(label)} (${n})</button>`).join('');
 }
 function card(r){
-  return `<article class="report"><div class="reporttop"><span class="pill">${escapeHtml(r.category)}</span><span class="sev">OBURZENIE ${Number(r.severity)}/10</span></div><h3>${escapeHtml(r.title)}</h3>${r.target_person?`<div class="notice">${r.category==='Pochwała'?'KOGO CHWALĄ':'NA KOGO'}: <b>${escapeHtml(r.target_person)}</b></div>`:''}<p>${escapeHtml(r.description)}</p><div class="notice">${escapeHtml(r.nickname||'Anonimowy sygnalista')} · ${new Date(r.created_at).toLocaleString('pl-PL')}</div></article>`;
+  return `<article class="report"><div class="reporttop"><span class="pill">${escapeHtml(r.category)}</span><span class="sev">OBURZENIE ${Number(r.severity)}/10</span></div><h3>${escapeHtml(r.title)}</h3>${r.target_person?`<div class="notice">${r.category==='Pochwała'?'KOGO CHWALĄ':'NA KOGO'}: <b>${escapeHtml(r.target_person)}</b></div>`:''}<p>${escapeHtml(r.description)}</p>${r.verdict?`<div class="stamp ${r.verdict==='NIECH BĘDZIE'?'ok':''}">${escapeHtml(r.verdict)}</div>`:''}<div class="notice">${escapeHtml(r.nickname||'Anonimowy sygnalista')} · ${new Date(r.created_at).toLocaleString('pl-PL')}</div><div class="verdicts">${VERDICTS.map(v=>`<button type="button" data-id="${Number(r.id)}" data-verdict="${v}" class="${r.verdict===v?'active':''}">${v}</button>`).join('')}</div></article>`;
 }
 function renderList(){
   // reports przychodzą od najnowszych; sortowanie jest stabilne, więc w grupie zostaje ta kolejność
-  const list=reports.filter(r=>filter==='all'||r.category===filter);
+  const list=reports.filter(r=>(filter==='all'||r.category===filter)&&(!$('pending').checked||!r.verdict));
   if($('sort').value==='category') list.sort((a,b)=>a.category.localeCompare(b.category,'pl'));
   if($('sort').value==='severity') list.sort((a,b)=>b.severity-a.severity);
-  $('reports').innerHTML=list.map(card).join('')||'<div class="empty">Brak zgłoszeń. System podejrzanie spokojny.</div>';
+  $('reports').innerHTML=list.map(card).join('')||'<div class="empty">Brak spraw w tym widoku.</div>';
 }
+$('pending').addEventListener('change',renderList);
+$('reports').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-verdict]'); if(!b)return;
+  const report=reports.find(r=>Number(r.id)===Number(b.dataset.id)); if(!report)return;
+  // ponowne kliknięcie tej samej pieczątki ją zdejmuje
+  const verdict=report.verdict===b.dataset.verdict?null:b.dataset.verdict;
+  b.disabled=true;
+  const {error}=await db.rpc('set_verdict',{p_key:panelKey,p_id:report.id,p_verdict:verdict});
+  b.disabled=false;
+  if(error){$('verdictStatus').textContent='Nie zapisano decyzji: '+error.message;return;}
+  $('verdictStatus').textContent='';
+  report.verdict=verdict; lastData=JSON.stringify(reports); renderList();
+});
 $('filters').addEventListener('click',e=>{
   const b=e.target.closest('button[data-filter]'); if(!b)return;
   filter=b.dataset.filter;
@@ -114,6 +131,7 @@ function deny(message){
   $('liveState').textContent='BRAK DOSTĘPU';
   $('reports').innerHTML='<div class="empty">'+escapeHtml(message)+'</div>';
 }
+let lastData='';
 async function refreshReports(){
   if(!panelKey){deny('Otwórz panel przez pełny link z kluczem.');return;}
   const {data,error}=await db.rpc('panel_reports',{p_key:panelKey});
@@ -123,7 +141,9 @@ async function refreshReports(){
     if(!reports.length) $('reports').innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';
     return;
   }
-  reports=data||[]; render(); $('liveState').textContent='NA ŻYWO';
+  const next=JSON.stringify(data||[]);
+  if(next!==lastData){lastData=next; reports=data||[]; render();}
+  $('liveState').textContent='NA ŻYWO';
 }
 window.addEventListener('hashchange',()=>location.reload());
 // odświeżanie co 4 sekundy
