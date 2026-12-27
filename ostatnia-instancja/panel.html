@@ -40,6 +40,8 @@ body.screen header{border-color:#d4af3766}body.screen header h1{color:#fff}body.
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}#controls{display:flex;gap:8px;flex-wrap:wrap}#controls button{background:#fffdf8;color:var(--deep);border:2px solid #d4af37;padding:7px 11px;font-size:13px}
 #timeChart{overflow-x:auto}#timeChart .col{min-width:32px}
 .treepanel{text-align:center}#tree{display:block;width:100%;max-width:600px;margin:auto}#treeKey{justify-content:center;font-size:12px;margin-top:8px}#treeKey i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
+.light{filter:drop-shadow(0 0 6px currentColor);animation:twinkle 1.4s ease-in-out infinite alternate;pointer-events:none}@keyframes twinkle{from{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.light{animation:none}}
 .bauble{cursor:pointer}.bauble:hover circle,.bauble:focus-visible circle{stroke:#fff;stroke-width:4}.bauble:focus{outline:none}.bauble.new{animation:pop .9s ease-out;transform-box:fill-box;transform-origin:center}@keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.8)}100%{transform:scale(1)}}
 #caseDialog{width:min(620px,92vw);border:4px solid #d4af37;border-radius:12px;background:#fffaf0;color:var(--text);padding:16px}#caseDialog::backdrop{background:#000a}
 #fx{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;overflow:hidden;text-align:center;color:#fff;background:#0b1f17e6;cursor:pointer}
@@ -276,9 +278,23 @@ for(let row=0;row<15;row++) for(let i=0;i<=row;i++){
 }
 SLOTS.sort((a,b)=>((a.x*7919+a.y*104729)%997)-((b.x*7919+b.y*104729)%997));
 let onTree=null;
+// progi ozdób na choince
+const LIGHTS_AT=20, GARLAND_AT=40, STAR_AT=60;
+// światełka w rzędach od czubka po sam dół: [wysokość, połowa szerokości, liczba]
+const LIGHTS=[[115,18,2],[165,48,4],[215,76,5],[265,70,5],[315,104,7],[365,132,8],[420,108,7],[470,148,9],[520,188,11],[560,225,13]]
+  .flatMap(([y,half,n],row)=>Array.from({length:n},(_,i)=>({x:300-half+2*half*i/(n-1),y:y+(i%2?7:-3),c:['#ffd83d','#ff4d4d','#5ec8ff','#fff3c4'][(i+row)%4],d:((i*7+row*3)%10)/7})));
+const lightsSvg=()=>LIGHTS.map(l=>`<circle class="light" cx="${l.x}" cy="${l.y}" r="6" fill="${l.c}" style="animation-delay:-${l.d}s;color:${l.c}"/>`).join('');
+const garlandSvg=()=>['M222 205Q300 262 372 196','M180 318Q300 392 414 300','M128 448Q300 540 466 428'].map(d=>
+  `<path d="${d}" fill="none" stroke="#f4c430" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c8102e" stroke-width="11" stroke-dasharray="6 18" stroke-linecap="round"/>`).join('');
+function treeMessage(n){
+  if(n<LIGHTS_AT) return `Do zapalenia światełek brakuje zgłoszeń: ${LIGHTS_AT-n}. Kliknij bombkę, żeby otworzyć sprawę.`;
+  if(n<GARLAND_AT) return `✨ Światełka świecą! Do girlandy brakuje zgłoszeń: ${GARLAND_AT-n}.`;
+  if(n<STAR_AT) return `🎀 Girlanda zawisła! Do gwiazdy brakuje zgłoszeń: ${STAR_AT-n}.`;
+  return '⭐ Gwiazda świeci. Związek osiągnął pełnię świątecznego oburzenia.';
+}
 function renderTree(){
   const list=[...reports].sort((a,b)=>Number(a.id)-Number(b.id));
-  const lit=list.length>=25;
+  const n=list.length, lit=n>=STAR_AT;
   const star=`<polygon points="300,18 312,52 348,54 320,76 330,111 300,91 270,111 280,76 252,54 288,52" fill="${lit?'#ffd83d':'#6b6650'}" ${lit?'style="filter:drop-shadow(0 0 16px #ffd83d)"':''}/>`;
   const tree='<rect x="272" y="560" width="56" height="62" fill="#6b4226"/><polygon points="300,70 405,250 355,240 470,410 405,398 545,575 55,575 195,398 130,410 245,240 195,250" fill="#17663a" stroke="#0e4a29" stroke-width="6" stroke-linejoin="round"/>';
   const balls=list.slice(-SLOTS.length).map((r,i)=>{
@@ -286,9 +302,9 @@ function renderTree(){
     const label=escapeHtml(r.category+': '+r.title);
     return `<g class="bauble${fresh?' new':''}" data-id="${Number(r.id)}" tabindex="0" role="button" aria-label="${label}"><title>${label}</title><circle cx="${p.x}" cy="${p.y}" r="13" fill="${BAUBLES[r.category]||'#fff'}"/><circle cx="${p.x-4}" cy="${p.y-4}" r="3.5" fill="#ffffffaa"/></g>`;
   }).join('');
-  $('tree').innerHTML=tree+star+balls;
+  $('tree').innerHTML=tree+(n>=GARLAND_AT?garlandSvg():'')+(n>=LIGHTS_AT?lightsSvg():'')+star+balls;
   onTree=new Set(list.map(keyOf));
-  $('treeInfo').textContent=lit?'⭐ Gwiazda świeci. Związek osiągnął pełnię świątecznego oburzenia.':`Do zapalenia gwiazdy brakuje zgłoszeń: ${25-list.length}. Kliknij bombkę, żeby otworzyć sprawę.`;
+  $('treeInfo').textContent=treeMessage(n);
   $('treeKey').innerHTML=Object.entries(BAUBLES).map(([name,color])=>`<span><i style="background:${color}"></i>${name}</span>`).join('');
 }
 function openCase(id){
@@ -360,6 +376,7 @@ $('fullBtn').addEventListener('click',()=>{
   if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.();
 });
 
+const POPUP_MS=10000; // tyle trwa każdy popup
 let fxTimer=0;
 const queue=[];
 function closeFx(){stopSound(); clearTimeout(fxTimer); $('fx').className='hidden'; $('fx').innerHTML='';}
@@ -399,7 +416,7 @@ $('caseDialog').addEventListener('close',nextFx);
 function personPopup(r){
   const praise=r.category==='Pochwała';
   return {
-    cls:praise?'praise':'shame', ms:5000, sound:praise?applause:boo,
+    cls:praise?'praise':'shame', ms:POPUP_MS, sound:praise?applause:boo,
     html:rain(praise?['👏','🎉','⭐','🎁']:['👎','🪨','😱'],35)
       +`<div class="sub">${praise?'👏 BRAWA DLA 👏':'👎 UWAGA! WPŁYNĄŁ DONOS NA 👎'}</div>`
       +`<div class="big ${praise?'v2':'v1'}">${escapeHtml(cleanName(r.target_person))}</div>`
@@ -409,7 +426,7 @@ function personPopup(r){
 $('fx').addEventListener('click',dismissFx);
 addEventListener('keydown',e=>{if(e.key==='Escape') dismissFx();});
 function rain(icons,n=45){
-  return Array.from({length:n},(_,i)=>`<span class="drop" aria-hidden="true" style="left:${Math.random()*100}%;font-size:${30+Math.random()*40}px;animation-duration:${1.6+Math.random()*1.6}s;animation-delay:${Math.random()*.9}s">${icons[i%icons.length]}</span>`).join('');
+  return Array.from({length:n*2},(_,i)=>`<span class="drop" aria-hidden="true" style="left:${Math.random()*100}%;font-size:${30+Math.random()*40}px;animation-duration:${1.6+Math.random()*1.6}s;animation-delay:${Math.random()*7}s">${icons[i%icons.length]}</span>`).join('');
 }
 // rózga narysowana: pęk witek przewiązany czerwoną wstążką
 const ROD='<svg class="rod" viewBox="0 0 500 300" aria-hidden="true"><g stroke="#a9713f" stroke-width="9" fill="none" stroke-linecap="round"><path d="M490 230Q300 190 20 40"/><path d="M490 235Q280 210 10 110"/><path d="M490 240Q290 240 30 180"/><path d="M490 232Q320 170 90 15"/><path d="M490 242Q300 270 70 250"/><path d="M200 165l-70-70M240 200l-90-5M170 115l-20-70M250 245l-80 40"/></g><path d="M385 185l30 90M415 182l30 90" stroke="#c8102e" stroke-width="18"/></svg>';
@@ -417,7 +434,7 @@ const VERDICT_FX={'ODDALAM':['💨','📄'],'ODRZUCAM':['❌','🪨'],'NIECH BĘ
 const VERDICT_TEXT={'ODDALAM':'Sprawa odpłynęła w siną dal.','ODRZUCAM':'Rózga dla wnioskodawcy!','NIECH BĘDZIE':'Świąteczny cud. Związek się zgodził.','WYMAGANA ŁAPÓWKA':'Przyjmujemy w pierogach. Sernik też przejdzie.'};
 function celebrate(report,verdict){
   const i=VERDICTS.indexOf(verdict);
-  showFx(rain(VERDICT_FX[verdict])+`<div class="big v${i}">${escapeHtml(verdict)}</div><div class="sub">„${escapeHtml(report.title)}”<br>${VERDICT_TEXT[verdict]}</div>`+(verdict==='ODRZUCAM'?ROD:''),'',3500);
+  showFx(rain(VERDICT_FX[verdict])+`<div class="big v${i}">${escapeHtml(verdict)}</div><div class="sub">„${escapeHtml(report.title)}”<br>${VERDICT_TEXT[verdict]}</div>`+(verdict==='ODRZUCAM'?ROD:''),'',POPUP_MS);
 }
 
 let known=null; // przy pierwszym wczytaniu nie alarmujemy o starych sprawach
@@ -432,7 +449,7 @@ function checkAlarm(){
   if(queue.length>5) queue.splice(0,queue.length-5); // bez wielominutowych zaległości
   if(strikes.length){
     const r=strikes[0];
-    showFx(`<div class="big">🚨 STRAJK PRZY STOLE 🚨</div><div class="sub">Oburzenie 10/10${strikes.length>1?' (spraw: '+strikes.length+')':''}<br><b>${escapeHtml(r.category)}: „${escapeHtml(r.title)}”</b>${r.target_person?'<br>Dotyczy: '+escapeHtml(r.target_person):''}<br>Zgłasza: ${escapeHtml(r.nickname||'Anonim')}</div>`,'strike',8000);
+    showFx(`<div class="big">🚨 STRAJK PRZY STOLE 🚨</div><div class="sub">Oburzenie 10/10${strikes.length>1?' (spraw: '+strikes.length+')':''}<br><b>${escapeHtml(r.category)}: „${escapeHtml(r.title)}”</b>${r.target_person?'<br>Dotyczy: '+escapeHtml(r.target_person):''}<br>Zgłasza: ${escapeHtml(r.nickname||'Anonim')}</div>`,'strike',POPUP_MS);
     siren();
     return;
   }
