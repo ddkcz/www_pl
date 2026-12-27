@@ -45,12 +45,13 @@ body.screen header{border-color:#d4af3766}body.screen header h1{color:#fff}body.
 .bauble{cursor:pointer}.bauble:hover circle,.bauble:focus-visible circle{stroke:#fff;stroke-width:4}.bauble:focus{outline:none}.bauble.new{animation:pop .9s ease-out;transform-box:fill-box;transform-origin:center}@keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.8)}100%{transform:scale(1)}}
 #caseDialog{width:min(620px,92vw);border:4px solid #d4af37;border-radius:12px;background:#fffaf0;color:var(--text);padding:16px}#caseDialog::backdrop{background:#000a}
 #fx{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;overflow:hidden;text-align:center;color:#fff;background:#0b1f17e6;cursor:pointer}
-#fx .big{font-size:clamp(34px,9vw,120px);font-weight:900;line-height:1.05;border:8px solid var(--v,#fff);color:var(--v,#fff);background:#fffaf0;border-radius:18px;padding:16px 30px;transform:rotate(-6deg);animation:slam .5s cubic-bezier(.2,1.6,.4,1) both;z-index:2;max-width:100%;overflow-wrap:anywhere}
+#fx .big{font-size:clamp(34px,9vw,120px);font-weight:900;line-height:1.05;border:8px solid var(--v,#14532d);color:var(--v,#14532d);background:#fffaf0;border-radius:18px;padding:16px 30px;transform:rotate(-6deg);animation:slam .5s cubic-bezier(.2,1.6,.4,1) both;z-index:2;max-width:100%;overflow-wrap:anywhere}
 @keyframes slam{from{transform:scale(4) rotate(20deg);opacity:0}}
 #fx .sub{font-size:clamp(16px,3vw,32px);z-index:2;max-width:900px;overflow-wrap:anywhere;text-shadow:0 2px 6px #000}
 #fx .drop{position:absolute;top:-80px;animation:drop linear forwards;pointer-events:none}@keyframes drop{to{transform:translateY(115vh) rotate(540deg)}}
 #fx .rod{position:absolute;right:-20px;bottom:6vh;width:min(46vw,520px);animation:whip 1.6s ease-in-out both;transform-origin:100% 80%;pointer-events:none}@keyframes whip{0%{transform:translateX(110%) rotate(30deg)}35%{transform:none}55%{transform:rotate(-28deg)}70%{transform:rotate(14deg)}100%{transform:none}}
 #fx.praise{background:#0f5c38f2}#fx.shame{background:#3b0a10f2}
+#fx.milestone{background:#0b1f17f5}
 #fx.strike{animation:siren 1s steps(1) infinite}@keyframes siren{0%{background:#a80f1cf2}50%{background:#4d050cf2}}
 @media(prefers-reduced-motion:reduce){#fx,#fx *,.bauble.new{animation:none!important}#fx.strike{background:#a80f1cf2}#fx .drop{display:none}}
 .dash{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-bottom:16px}
@@ -413,10 +414,25 @@ function nextFx(){
   showFx(item.html,item.cls,item.ms); item.sound();
 }
 $('caseDialog').addEventListener('close',nextFx);
+// popupy za ozdoby na choince
+function fanfare(){
+  if(!soundOn||!audio) return;
+  audio.resume();
+  [[784,0],[1047,.18],[1319,.36],[1568,.54],[1319,.82],[1568,1]].forEach(([f,t],i)=>tone(f,t,i===5?1.2:.22,'triangle',.3));
+}
+function milestonePopup([icon,title,text]){
+  return {cls:'milestone', ms:15000, sound:fanfare,
+    html:rain([icon,'✨','🎄','⭐'],40)+`<div class="sub" style="font-size:clamp(60px,12vw,160px)">${icon}</div><div class="big">${title}</div><div class="sub">${text}</div>`};
+}
+const milestones=()=>[
+  [LIGHTS_AT,['💡','ŚWIATEŁKA ZAŁOŻONE!',`${LIGHTS_AT} zgłoszeń. Choinka świeci, Związek udaje, że to jego zasługa.`]],
+  [GARLAND_AT,['🎀','GIRLANDA ZAWISŁA!',`${GARLAND_AT} zgłoszeń. Tyle żali, że starczyło na dekorację.`]],
+  [STAR_AT,['⭐','GWIAZDA ŚWIECI!',`${STAR_AT} zgłoszeń. Pełnia świątecznego oburzenia. Gratulacje dla wszystkich sygnalistów!`]]
+];
 function personPopup(r){
   const praise=r.category==='Pochwała';
   return {
-    cls:praise?'praise':'shame', ms:POPUP_MS, sound:praise?applause:boo,
+    person:true, cls:praise?'praise':'shame', ms:POPUP_MS, sound:praise?applause:boo,
     html:rain(praise?['👏','🎉','⭐','🎁']:['👎','🪨','😱'],35)
       +`<div class="sub">${praise?'👏 BRAWA DLA 👏':'👎 UWAGA! WPŁYNĄŁ DONOS NA 👎'}</div>`
       +`<div class="big ${praise?'v2':'v1'}">${escapeHtml(cleanName(r.target_person))}</div>`
@@ -434,26 +450,33 @@ const VERDICT_FX={'ODDALAM':['💨','📄'],'ODRZUCAM':['❌','🪨'],'NIECH BĘ
 const VERDICT_TEXT={'ODDALAM':'Sprawa odpłynęła w siną dal.','ODRZUCAM':'Rózga dla wnioskodawcy!','NIECH BĘDZIE':'Świąteczny cud. Związek się zgodził.','WYMAGANA ŁAPÓWKA':'Przyjmujemy w pierogach. Sernik też przejdzie.'};
 function celebrate(report,verdict){
   const i=VERDICTS.indexOf(verdict);
-  showFx(rain(VERDICT_FX[verdict])+`<div class="big v${i}">${escapeHtml(verdict)}</div><div class="sub">„${escapeHtml(report.title)}”<br>${VERDICT_TEXT[verdict]}</div>`+(verdict==='ODRZUCAM'?ROD:''),'',POPUP_MS);
+  queue.unshift({cls:'', ms:POPUP_MS, sound:()=>{}, html:rain(VERDICT_FX[verdict])+`<div class="big v${i}">${escapeHtml(verdict)}</div><div class="sub">„${escapeHtml(report.title)}”<br>${VERDICT_TEXT[verdict]}</div>`+(verdict==='ODRZUCAM'?ROD:'')});
+  if($('caseDialog').open) $('caseDialog').close();
+  nextFx();
 }
 
 let known=null; // przy pierwszym wczytaniu nie alarmujemy o starych sprawach
 function checkAlarm(){
   const added=known?reports.filter(r=>!known.has(keyOf(r))):[];
+  const before=known?known.size:null;
   known=new Set(reports.map(keyOf));
   if(!added.length) return;
+  // progi przekroczone od poprzedniego odświeżenia
+  const reached=before===null?[]:milestones().filter(([at])=>before<at&&reports.length>=at).map(([,m])=>milestonePopup(m));
   added.reverse(); // od najstarszego
   const strikes=added.filter(r=>Number(r.severity)===10);
   const people=added.filter(r=>TARGET_CATEGORIES.includes(r.category)&&cleanName(r.target_person));
   queue.push(...people.map(personPopup));
-  if(queue.length>5) queue.splice(0,queue.length-5); // bez wielominutowych zaległości
+  let extra=queue.filter(x=>x.person).length-5; // bez wielominutowych zaległości; alarmy i ozdoby zostają
+  for(let i=0;extra>0&&i<queue.length;) if(queue[i].person){queue.splice(i,1); extra--;} else i++;
+  queue.unshift(...reached); // ozdoby mają pierwszeństwo
   if(strikes.length){
     const r=strikes[0];
-    showFx(`<div class="big">🚨 STRAJK PRZY STOLE 🚨</div><div class="sub">Oburzenie 10/10${strikes.length>1?' (spraw: '+strikes.length+')':''}<br><b>${escapeHtml(r.category)}: „${escapeHtml(r.title)}”</b>${r.target_person?'<br>Dotyczy: '+escapeHtml(r.target_person):''}<br>Zgłasza: ${escapeHtml(r.nickname||'Anonim')}</div>`,'strike',POPUP_MS);
-    siren();
-    return;
+    // alarm nie przerywa trwającego popupu, tylko wskakuje na początek kolejki
+    queue.unshift({cls:'strike', ms:POPUP_MS, sound:siren, html:`<div class="big">🚨 STRAJK PRZY STOLE 🚨</div><div class="sub">Oburzenie 10/10${strikes.length>1?' (spraw: '+strikes.length+')':''}<br><b>${escapeHtml(r.category)}: „${escapeHtml(r.title)}”</b>${r.target_person?'<br>Dotyczy: '+escapeHtml(r.target_person):''}<br>Zgłasza: ${escapeHtml(r.nickname||'Anonim')}</div>`});
   }
-  if((!people.length||$('caseDialog').open)&&$('fx').className==='hidden') jingle();
+  const urgent=strikes.length||reached.length;
+  if($('caseDialog').open||(!urgent&&!people.length&&$('fx').className==='hidden')) jingle();
   nextFx();
 }
 
