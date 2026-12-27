@@ -37,15 +37,38 @@ button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:10px;flex-wrap:wrap
 header h1{color:var(--accent)}header .muted{color:var(--deep)}.panel{border-top:4px solid var(--deep)}h2{color:var(--deep)}.shell:before{content:"";position:absolute;left:18px;right:18px;top:8px;height:8px;border-radius:8px;background:repeating-linear-gradient(135deg,#b3202a 0 14px,#fff 14px 22px,#14532d 22px 36px,#fff 36px 44px)}
 body.screen{background:#0f2b20}body.screen:before{background-image:radial-gradient(#ffffff55 1px,transparent 1.5px);opacity:.25}
 body.screen header{border-color:#d4af3766}body.screen header h1{color:#fff}body.screen header .eyebrow,body.screen header .muted{color:#f3e3b5}body.screen header .tag{color:#fff;border-color:#d4af37}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}#snowBtn{position:fixed;right:12px;bottom:12px;z-index:11;background:#fffdf8;color:var(--deep);border:2px solid #d4af37}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}#controls{display:flex;gap:8px;flex-wrap:wrap}#controls button{background:#fffdf8;color:var(--deep);border:2px solid #d4af37;padding:7px 11px;font-size:13px}
 #timeChart{overflow-x:auto}#timeChart .col{min-width:32px}
+.treepanel{text-align:center}#tree{display:block;width:100%;max-width:600px;margin:auto}#treeKey{justify-content:center;font-size:12px;margin-top:8px}#treeKey i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
+.bauble{cursor:pointer}.bauble:hover circle,.bauble:focus-visible circle{stroke:#fff;stroke-width:4}.bauble:focus{outline:none}.bauble.new{animation:pop .9s ease-out;transform-box:fill-box;transform-origin:center}@keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.8)}100%{transform:scale(1)}}
+#caseDialog{width:min(620px,92vw);border:4px solid #d4af37;border-radius:12px;background:#fffaf0;color:var(--text);padding:16px}#caseDialog::backdrop{background:#000a}
+#fx{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;overflow:hidden;text-align:center;color:#fff;background:#0b1f17e6;cursor:pointer}
+#fx .big{font-size:clamp(34px,9vw,120px);font-weight:900;line-height:1.05;border:8px solid var(--v,#fff);color:var(--v,#fff);background:#fffaf0;border-radius:18px;padding:16px 30px;transform:rotate(-6deg);animation:slam .5s cubic-bezier(.2,1.6,.4,1) both;z-index:2;max-width:100%;overflow-wrap:anywhere}
+@keyframes slam{from{transform:scale(4) rotate(20deg);opacity:0}}
+#fx .sub{font-size:clamp(16px,3vw,32px);z-index:2;max-width:900px;overflow-wrap:anywhere;text-shadow:0 2px 6px #000}
+#fx .drop{position:absolute;top:-80px;animation:drop linear forwards;pointer-events:none}@keyframes drop{to{transform:translateY(115vh) rotate(540deg)}}
+#fx .rod{position:absolute;right:-20px;bottom:6vh;width:min(46vw,520px);animation:whip 1.6s ease-in-out both;transform-origin:100% 80%;pointer-events:none}@keyframes whip{0%{transform:translateX(110%) rotate(30deg)}35%{transform:none}55%{transform:rotate(-28deg)}70%{transform:rotate(14deg)}100%{transform:none}}
+#fx.strike{animation:siren 1s steps(1) infinite}@keyframes siren{0%{background:#a80f1cf2}50%{background:#4d050cf2}}
+@media(prefers-reduced-motion:reduce){#fx,#fx *,.bauble.new{animation:none!important}#fx.strike{background:#a80f1cf2}#fx .drop{display:none}}
+.dash{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-bottom:16px}
+@media(min-width:900px) and (min-height:560px){
+.shell{max-width:none;padding:14px 16px 40px}.shell:before{top:2px;height:6px}
+.dash{height:calc(100vh - 28px);height:calc(100dvh - 28px);grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head head" "board board board" "good tree sig" "bad tree sig"}
+.dash header{grid-area:head;margin:0;padding:0 0 8px;align-items:center}.dash header h1{font-size:clamp(24px,3.6vh,46px);margin:2px 0}.dash header .eyebrow{display:none}
+.dash .panel{min-height:0;padding:10px 14px;display:flex;flex-direction:column}.dash h2{font-size:clamp(15px,2.3vh,24px);margin:0 0 4px}.dash .panel>.eyebrow{display:none}
+[data-area=board]{grid-area:board}[data-area=good]{grid-area:good}[data-area=bad]{grid-area:bad}[data-area=sig]{grid-area:sig}[data-area=tree]{grid-area:tree}
+[data-area=board]>.row .eyebrow{display:none}[data-area=board] .stat{padding:5px 12px}[data-area=board] .stat strong{font-size:clamp(18px,3vh,32px)!important}
+[data-area=board]>.eyebrow{display:none}.dash .legend{margin-top:8px}.dash .legend div{padding:3px 8px;border-top-width:4px}
+#praisedRanking,#reportedRanking,#signalerRanking{flex:1;min-height:0;overflow:auto;font-size:clamp(14px,2.1vh,22px)}.dash .person-rank{padding:.25em 0}
+.dash #tree{flex:1;min-height:0;height:0;max-width:none;width:100%}.dash #treeInfo{font-size:12px}.dash #treeKey{font-size:11px;margin-top:2px;gap:8px}
+}
+@media(min-width:900px) and (max-height:760px){.dash header .muted{display:none}.dash .legend div{font-size:0}.dash .legend b{font-size:12px}}
 </style>
 </head>
-<body class="screen"><canvas id="snow" aria-hidden="true"></canvas><button type="button" id="snowBtn">❄ Śnieg</button><main class="shell">
-<header><div><div class="eyebrow">SYSTEM ZGŁOSZEŃ / OSTATNIA INSTANCJA</div><h1>OSTATNIA INSTANCJA</h1><div class="muted">Sama przeciwko wszystkim. Ale za to jednogłośnie.</div></div><div class="tag">STATUS: NADZWYCZAJNY</div></header>
-<section id="screenView">
-<div class="grid">
-<div class="panel wide"><div class="row" style="justify-content:space-between"><div><div class="eyebrow">Tablica operacyjna / transmisja na żywo</div><h2>Rejestr zgłoszeń</h2></div><div class="tag" id="liveState">ŁĄCZENIE…</div></div>
+<body class="screen"><canvas id="snow" aria-hidden="true"></canvas><main class="shell">
+<div class="dash">
+<header><div><div class="eyebrow">SYSTEM ZGŁOSZEŃ / OSTATNIA INSTANCJA</div><h1>OSTATNIA INSTANCJA</h1><div class="muted">Sama przeciwko wszystkim. Ale za to jednogłośnie.</div></div><div id="controls"><button type="button" id="soundBtn">🔇 Włącz dźwięk</button><button type="button" id="snowBtn">❄ Śnieg</button><button type="button" id="fullBtn">⛶ Pełny ekran</button></div></header>
+<div data-area="board" class="panel wide"><div class="row" style="justify-content:space-between"><div><div class="eyebrow">Tablica operacyjna / transmisja na żywo</div><h2>Rejestr zgłoszeń</h2></div><div class="tag" id="liveState">ŁĄCZENIE…</div></div>
 <div class="stats"><div class="stat"><span class="muted">Zgłoszenia</span><strong id="count">0</strong></div><div class="stat"><span class="muted">Śr. oburzenie</span><strong id="average">—</strong></div><div class="stat"><span class="muted">Najczęstsza kategoria</span><strong id="topCategory" style="font-size:18px">—</strong></div><div class="stat"><span class="muted">Stan systemu</span><strong id="systemState" style="font-size:18px">SPOKÓJ</strong></div></div>
 <div class="eyebrow" style="margin-top:16px">Legenda stanu systemu (wg średniego oburzenia)</div>
 <div class="legend" id="legend">
@@ -55,13 +78,19 @@ body.screen header{border-color:#d4af3766}body.screen header h1{color:#fff}body.
 <div data-state="STRAJK" style="--c:var(--red)"><b>STRAJK · od 8</b>Odłożyć sztućce.</div>
 </div>
 </div>
+<div data-area="good" class="panel"><div class="eyebrow">Ranking</div><h2>👍 Pochwaleni</h2><div id="praisedRanking" class="notice">Oczekiwanie na dane…</div></div>
+<div data-area="bad" class="panel"><div class="eyebrow">Ranking</div><h2>⚑ Z donosem</h2><div id="reportedRanking" class="notice">Oczekiwanie na dane…</div></div>
+<div data-area="tree" class="panel wide treepanel"><div class="eyebrow">Świąteczny monitoring</div><h2>🎄 Choinka donosów</h2>
+<svg id="tree" viewBox="0 0 600 640" role="group" aria-label="Choinka ze zgłoszeniami"></svg>
+<div id="treeInfo" class="notice" role="status"></div><div id="treeKey" class="row"></div></div>
+<div data-area="sig" class="panel wide"><div class="eyebrow">Ranking</div><h2>🏆 Sygnaliści</h2><div id="signalerRanking" class="notice">Oczekiwanie na dane…</div></div>
+</div>
+<section id="screenView">
+<div class="grid">
 <div class="panel wide"><div class="eyebrow">Struktura kryzysu</div><h2>Kategorie</h2><div id="categoryStats" class="notice">Oczekiwanie na dane…</div></div>
-<div class="panel"><div class="eyebrow">Ranking</div><h2>👍 Pochwaleni</h2><div id="praisedRanking" class="notice">Oczekiwanie na dane…</div></div>
-<div class="panel"><div class="eyebrow">Ranking</div><h2>⚑ Z donosem</h2><div id="reportedRanking" class="notice">Oczekiwanie na dane…</div></div>
 <div class="panel"><div class="eyebrow">Wykres 1</div><h2>Decyzje Instancji</h2><div id="verdictChart" class="notice">Oczekiwanie na dane…</div></div>
 <div class="panel"><div class="eyebrow">Wykres 2</div><h2>Rozkład oburzenia (1–10)</h2><div id="severityChart" class="notice">Oczekiwanie na dane…</div></div>
 <div class="panel wide"><div class="eyebrow">Wykres 3</div><h2>Zgłoszenia w czasie (co 30 minut)</h2><div id="timeChart" class="notice">Oczekiwanie na dane…</div></div>
-<div class="panel wide"><div class="eyebrow">Ranking</div><h2>🏆 Sygnaliści</h2><div id="signalerRanking" class="notice">Oczekiwanie na dane…</div></div>
 <div class="panel wide"><div class="eyebrow">Ostatnie decyzje</div><h2>Napływające sprawy</h2><div class="eyebrow">Rodzaj sprawy</div><div class="row" id="filters" style="margin-bottom:10px"></div>
 <div class="field" style="max-width:260px"><label for="sort">Sortowanie</label><select id="sort"><option value="new">Od najnowszych</option><option value="category">Według rodzaju sprawy</option><option value="verdict">Według decyzji</option><option value="severity">Od największego oburzenia</option></select></div>
 <div class="eyebrow">Decyzja</div><div class="row" id="verdictFilters" style="margin:6px 0"></div>
@@ -69,6 +98,8 @@ body.screen header{border-color:#d4af3766}body.screen header h1{color:#fff}body.
 <div id="reports"><div class="empty">Oczekiwanie na pierwsze zgłoszenie…</div></div></div>
 </div></section>
 </main>
+<dialog id="caseDialog"><button type="button" id="caseClose">ZAMKNIJ ✕</button><div id="caseBody"></div></dialog>
+<div id="fx" class="hidden" role="alert"></div>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -147,6 +178,7 @@ function render(){
   renderList();
   renderRankings();
   renderCharts();
+  renderTree();
   document.querySelectorAll('#legend div').forEach(d=>d.classList.toggle('now',d.dataset.state===$('systemState').textContent));
 }
 function renderFilters(counts){
@@ -179,7 +211,7 @@ $('verdictFilters').addEventListener('click',e=>{
   const b=e.target.closest('button[data-v]'); if(!b)return;
   verdictFilter=b.dataset.v; renderList();
 });
-$('reports').addEventListener('click',async e=>{
+document.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-verdict]'); if(!b)return;
   const report=reports.find(r=>Number(r.id)===Number(b.dataset.id)); if(!report)return;
   // ponowne kliknięcie tej samej pieczątki ją zdejmuje
@@ -190,6 +222,8 @@ $('reports').addEventListener('click',async e=>{
   if(error){$('verdictStatus').textContent='Nie zapisano decyzji: '+error.message;return;}
   $('verdictStatus').textContent='';
   report.verdict=verdict; lastData=JSON.stringify(reports); renderList(); renderCharts();
+  if($('caseDialog').open) $('caseBody').innerHTML=card(report);
+  if(verdict) celebrate(report,verdict);
 });
 $('filters').addEventListener('click',e=>{
   const b=e.target.closest('button[data-filter]'); if(!b)return;
@@ -216,8 +250,107 @@ async function refreshReports(){
   }
   const next=JSON.stringify(data||[]);
   if(next!==lastData){lastData=next; reports=data||[]; render();}
+  checkAlarm();
   $('liveState').textContent='NA ŻYWO';
 }
+// ---------- choinka, werdykty, alarm ----------
+const BAUBLES={'Donos':'#e23636','Pochwała':'#f4c430','Skarga':'#3d8bfd','Wniosek':'#a66be0','Incydent':'#ff8c2a','Nadmiernie dobra atmosfera':'#ff77b7'};
+const keyOf=r=>r.id+'|'+r.created_at;
+// 120 miejsc na choince, w stałej "losowej" kolejności, żeby bombki nie skakały
+const SLOTS=[];
+for(let row=0;row<15;row++) for(let i=0;i<=row;i++){
+  const y=120+row*29, half=14+row*14.5;
+  SLOTS.push({x:300+(row?(i/row-.5)*2*half:0),y:y+(i%2)*9});
+}
+SLOTS.sort((a,b)=>((a.x*7919+a.y*104729)%997)-((b.x*7919+b.y*104729)%997));
+let onTree=null;
+function renderTree(){
+  const list=[...reports].sort((a,b)=>Number(a.id)-Number(b.id));
+  const lit=list.length>=25;
+  const star=`<polygon points="300,18 312,52 348,54 320,76 330,111 300,91 270,111 280,76 252,54 288,52" fill="${lit?'#ffd83d':'#6b6650'}" ${lit?'style="filter:drop-shadow(0 0 16px #ffd83d)"':''}/>`;
+  const tree='<rect x="272" y="560" width="56" height="62" fill="#6b4226"/><polygon points="300,70 405,250 355,240 470,410 405,398 545,575 55,575 195,398 130,410 245,240 195,250" fill="#17663a" stroke="#0e4a29" stroke-width="6" stroke-linejoin="round"/>';
+  const balls=list.slice(-SLOTS.length).map((r,i)=>{
+    const p=SLOTS[i], fresh=onTree&&!onTree.has(keyOf(r));
+    const label=escapeHtml(r.category+': '+r.title);
+    return `<g class="bauble${fresh?' new':''}" data-id="${Number(r.id)}" tabindex="0" role="button" aria-label="${label}"><title>${label}</title><circle cx="${p.x}" cy="${p.y}" r="13" fill="${BAUBLES[r.category]||'#fff'}"/><circle cx="${p.x-4}" cy="${p.y-4}" r="3.5" fill="#ffffffaa"/></g>`;
+  }).join('');
+  $('tree').innerHTML=tree+star+balls;
+  onTree=new Set(list.map(keyOf));
+  $('treeInfo').textContent=lit?'⭐ Gwiazda świeci. Związek osiągnął pełnię świątecznego oburzenia.':`Do zapalenia gwiazdy brakuje zgłoszeń: ${25-list.length}. Kliknij bombkę, żeby otworzyć sprawę.`;
+  $('treeKey').innerHTML=Object.entries(BAUBLES).map(([name,color])=>`<span><i style="background:${color}"></i>${name}</span>`).join('');
+}
+function openCase(id){
+  const r=reports.find(x=>Number(x.id)===Number(id)); if(!r)return;
+  $('caseBody').innerHTML=card(r); $('caseDialog').showModal();
+}
+$('tree').addEventListener('click',e=>{const b=e.target.closest('.bauble'); if(b) openCase(b.dataset.id);});
+$('tree').addEventListener('keydown',e=>{const b=e.target.closest('.bauble'); if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault(); openCase(b.dataset.id);}});
+$('caseClose').addEventListener('click',()=>$('caseDialog').close());
+
+// Przeglądarka pozwala na dźwięk dopiero po kliknięciu, stąd przycisk.
+let audio=null, soundOn=false, voices=[];
+function stopSound(){voices.forEach(o=>{try{o.stop();}catch{}}); voices=[];}
+function tone(freq,start,length,type='square',volume=.25){
+  const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime+start;
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(volume,t+.03); g.gain.linearRampToValueAtTime(0,t+length);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t+length+.02); voices.push(o);
+}
+// krótkie, ciche dzwoneczki sań: nowe zgłoszenie
+function jingle(){
+  if(!soundOn||!audio) return;
+  audio.resume();
+  [[1319,0],[1568,.13],[2093,.26]].forEach(([f,t])=>{tone(f,t,.45,'sine',.18); tone(f*2.76,t,.12,'sine',.04);});
+}
+// syrena: na przemian wysoki i niski ton, na koniec dzwoneczki
+function siren(){
+  if(!soundOn||!audio) return;
+  stopSound(); audio.resume();
+  for(let i=0;i<10;i++) tone(i%2?620:880,i*.4,.38);
+  [1319,1319,1319,1319,1319,1319,1319,1568,1047,1175,1319].forEach((f,i)=>tone(f,4.2+i*.22+(i>2?.2:0)+(i>5?.2:0),.3,'triangle',.3));
+}
+$('soundBtn').addEventListener('click',()=>{
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx){$('soundBtn').textContent='Brak obsługi dźwięku';return;}
+  audio=audio||new Ctx(); soundOn=!soundOn; audio.resume();
+  $('soundBtn').textContent=soundOn?'🔊 Dźwięk włączony':'🔇 Włącz dźwięk';
+  if(soundOn){tone(880,0,.15,'triangle'); tone(1319,.16,.25,'triangle');} else stopSound();
+});
+$('fullBtn').addEventListener('click',()=>{
+  if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.();
+});
+
+let fxTimer=0;
+function closeFx(){stopSound(); clearTimeout(fxTimer); $('fx').className='hidden'; $('fx').innerHTML='';}
+function showFx(html,cls,ms){
+  closeFx(); if($('caseDialog').open) $('caseDialog').close();
+  $('fx').innerHTML=html; $('fx').className=cls; fxTimer=setTimeout(closeFx,ms);
+}
+$('fx').addEventListener('click',closeFx);
+addEventListener('keydown',e=>{if(e.key==='Escape') closeFx();});
+function rain(icons,n=45){
+  return Array.from({length:n},(_,i)=>`<span class="drop" aria-hidden="true" style="left:${Math.random()*100}%;font-size:${30+Math.random()*40}px;animation-duration:${1.6+Math.random()*1.6}s;animation-delay:${Math.random()*.9}s">${icons[i%icons.length]}</span>`).join('');
+}
+// rózga narysowana: pęk witek przewiązany czerwoną wstążką
+const ROD='<svg class="rod" viewBox="0 0 500 300" aria-hidden="true"><g stroke="#a9713f" stroke-width="9" fill="none" stroke-linecap="round"><path d="M490 230Q300 190 20 40"/><path d="M490 235Q280 210 10 110"/><path d="M490 240Q290 240 30 180"/><path d="M490 232Q320 170 90 15"/><path d="M490 242Q300 270 70 250"/><path d="M200 165l-70-70M240 200l-90-5M170 115l-20-70M250 245l-80 40"/></g><path d="M385 185l30 90M415 182l30 90" stroke="#c8102e" stroke-width="18"/></svg>';
+const VERDICT_FX={'ODDALAM':['💨','📄'],'ODRZUCAM':['❌','🪨'],'NIECH BĘDZIE':['🎁','🎄','✨'],'WYMAGANA ŁAPÓWKA':['🥟','🥟','💰']};
+const VERDICT_TEXT={'ODDALAM':'Sprawa odpłynęła w siną dal.','ODRZUCAM':'Rózga dla wnioskodawcy!','NIECH BĘDZIE':'Świąteczny cud. Związek się zgodził.','WYMAGANA ŁAPÓWKA':'Przyjmujemy w pierogach. Sernik też przejdzie.'};
+function celebrate(report,verdict){
+  const i=VERDICTS.indexOf(verdict);
+  showFx(rain(VERDICT_FX[verdict])+`<div class="big v${i}">${escapeHtml(verdict)}</div><div class="sub">„${escapeHtml(report.title)}”<br>${VERDICT_TEXT[verdict]}</div>`+(verdict==='ODRZUCAM'?ROD:''),'',3500);
+}
+
+let known=null; // przy pierwszym wczytaniu nie alarmujemy o starych sprawach
+function checkAlarm(){
+  const added=known?reports.filter(r=>!known.has(keyOf(r))):[];
+  const fresh=added.filter(r=>Number(r.severity)===10);
+  known=new Set(reports.map(keyOf));
+  if(!fresh.length){ if(added.length&&!$('fx').classList.contains('strike')) jingle(); return; }
+  const r=fresh[0];
+  showFx(`<div class="big">🚨 STRAJK PRZY STOLE 🚨</div><div class="sub">Oburzenie 10/10${fresh.length>1?' (spraw: '+fresh.length+')':''}<br><b>${escapeHtml(r.category)}: „${escapeHtml(r.title)}”</b>${r.target_person?'<br>Dotyczy: '+escapeHtml(r.target_person):''}<br>Zgłasza: ${escapeHtml(r.nickname||'Anonim')}</div>`,'strike',8000);
+  siren();
+}
+
 window.addEventListener('hashchange',()=>location.reload());
 // odświeżanie co 4 sekundy
 async function loop(){ try{ await refreshReports(); } finally { setTimeout(loop,4000); } }
