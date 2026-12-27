@@ -38,6 +38,7 @@ header h1{color:var(--accent)}header .muted{color:var(--deep)}.panel{border-top:
 body.screen{background:#0f2b20}body.screen:before{background-image:radial-gradient(#ffffff55 1px,transparent 1.5px);opacity:.25}
 body.screen header{border-color:#d4af3766}body.screen header h1{color:#fff}body.screen header .eyebrow,body.screen header .muted{color:#f3e3b5}body.screen header .tag{color:#fff;border-color:#d4af37}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}#snowBtn{position:fixed;right:12px;bottom:12px;z-index:11;background:#fffdf8;color:var(--deep);border:2px solid #d4af37}
+#timeChart{overflow-x:auto}#timeChart .col{min-width:32px}
 </style>
 </head>
 <body class="screen"><canvas id="snow" aria-hidden="true"></canvas><button type="button" id="snowBtn">❄ Śnieg</button><main class="shell">
@@ -59,7 +60,7 @@ body.screen header{border-color:#d4af3766}body.screen header h1{color:#fff}body.
 <div class="panel"><div class="eyebrow">Ranking</div><h2>⚑ Z donosem</h2><div id="reportedRanking" class="notice">Oczekiwanie na dane…</div></div>
 <div class="panel"><div class="eyebrow">Wykres 1</div><h2>Decyzje Instancji</h2><div id="verdictChart" class="notice">Oczekiwanie na dane…</div></div>
 <div class="panel"><div class="eyebrow">Wykres 2</div><h2>Rozkład oburzenia (1–10)</h2><div id="severityChart" class="notice">Oczekiwanie na dane…</div></div>
-<div class="panel wide"><div class="eyebrow">Wykres 3</div><h2>Zgłoszenia w czasie (co godzinę)</h2><div id="timeChart" class="notice">Oczekiwanie na dane…</div></div>
+<div class="panel wide"><div class="eyebrow">Wykres 3</div><h2>Zgłoszenia w czasie (co 30 minut)</h2><div id="timeChart" class="notice">Oczekiwanie na dane…</div></div>
 <div class="panel wide"><div class="eyebrow">Ranking</div><h2>🏆 Sygnaliści</h2><div id="signalerRanking" class="notice">Oczekiwanie na dane…</div></div>
 <div class="panel wide"><div class="eyebrow">Ostatnie decyzje</div><h2>Napływające sprawy</h2><div class="eyebrow">Rodzaj sprawy</div><div class="row" id="filters" style="margin-bottom:10px"></div>
 <div class="field" style="max-width:260px"><label for="sort">Sortowanie</label><select id="sort"><option value="new">Od najnowszych</option><option value="category">Według rodzaju sprawy</option><option value="verdict">Według decyzji</option><option value="severity">Od największego oburzenia</option></select></div>
@@ -117,12 +118,20 @@ function renderCharts(){
   $('verdictChart').innerHTML=reports.length?`<div class="donutwrap"><div class="donut" style="background:conic-gradient(${slices.join(',')})"></div><div>${parts.map(([name,color,n])=>`<div class="key"><i style="background:${color}"></i>${name}: <b>${n}</b></div>`).join('')}</div></div>`:'Brak danych.';
   // 2: ile spraw na każdym poziomie oburzenia
   $('severityChart').innerHTML=columns(Array.from({length:10},(_,i)=>({label:i+1,n:reports.filter(r=>Number(r.severity)===i+1).length,color:i>=7?'var(--red)':i>=5?'var(--amber)':i>=3?'#e4c321':'var(--green)'})));
-  // 3: ostatnie 8 godzin, licząc od najnowszego zgłoszenia
-  if(!reports.length){$('timeChart').textContent='Brak danych.';return;}
-  const HOUR=3600000;
-  const hour=r=>Math.floor(new Date(r.created_at).getTime()/HOUR);
-  const last=Math.max(...reports.map(hour));
-  $('timeChart').innerHTML=columns(Array.from({length:8},(_,i)=>{const h=last-7+i; return {label:new Date(h*HOUR).getHours()+':00',n:reports.filter(r=>hour(r)===h).length};}));
+  // 3: co 30 minut, w godzinach imprezy 19:00–24:00
+  const HALF=30*60000;
+  const times=reports.map(r=>new Date(r.created_at).getTime());
+  // wieczór liczymy od 6:00, więc zgłoszenia po północy należą do tej samej imprezy
+  const evening=new Date((times.length?Math.max(...times):Date.now())-6*3600000);
+  const at=h=>new Date(evening.getFullYear(),evening.getMonth(),evening.getDate(),h).getTime();
+  const tonight=times.filter(t=>t>=at(6));
+  // oś 19:00–24:00, rozszerza się, jeśli coś przyszło wcześniej lub później
+  const start=Math.min(at(19),...tonight.map(t=>Math.floor(t/HALF)*HALF));
+  const end=Math.max(at(24),...tonight.map(t=>(Math.floor(t/HALF)+1)*HALF));
+  $('timeChart').innerHTML=columns(Array.from({length:(end-start)/HALF},(_,i)=>{
+    const from=start+i*HALF, d=new Date(from);
+    return {label:d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),n:tonight.filter(t=>t>=from&&t<from+HALF).length};
+  }));
 }
 function render(){
   const total=reports.length;

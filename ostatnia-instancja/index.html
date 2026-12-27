@@ -27,25 +27,15 @@ button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:10px;flex-wrap:wrap
 @media(max-width:480px){.sevpick{grid-template-columns:repeat(5,1fr)}}
 header h1{color:var(--accent)}header .muted{color:var(--deep)}.panel{border-top:4px solid var(--deep)}h2{color:var(--deep)}.shell:before{content:"";position:absolute;left:18px;right:18px;top:8px;height:8px;border-radius:8px;background:repeating-linear-gradient(135deg,#b3202a 0 14px,#fff 14px 22px,#14532d 22px 36px,#fff 36px 44px)}
 .typehint{margin:-4px 0 12px;padding:9px 11px;border-radius:6px;background:var(--panel2);font-size:13px}h3{font-size:16px;margin:18px 0 6px;color:var(--deep)}.types{margin:0;padding-left:18px}.types li{margin:5px 0}.types em{color:var(--accent);font-weight:700;font-style:normal}.contest{margin:16px 0;padding:2px 14px;border:2px dashed #b8860b;border-radius:8px;background:#fff6d8}.contest h3{margin-top:10px}
-@media(min-width:721px){.info{order:-1}}
+.skip{display:none}#reportForm{scroll-margin-top:60px}@media(max-width:720px){.skip{display:inline-flex}}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}#snowBtn{position:fixed;right:8px;bottom:8px;z-index:11;background:#fffdf8;color:var(--deep);border:2px solid #d4af37;padding:6px 10px;font-size:13px}.shell{padding-bottom:70px}
 </style>
 </head>
 <body><canvas id="snow" aria-hidden="true"></canvas><button type="button" id="snowBtn">❄ Śnieg</button><main class="shell">
 <header><div><div class="eyebrow">SYSTEM ZGŁOSZEŃ / OSTATNIA INSTANCJA</div><h1>OSTATNIA INSTANCJA</h1><div class="muted">Sama przeciwko wszystkim. Ale za to jednogłośnie.</div></div><div class="tag">STATUS: NADZWYCZAJNY</div></header>
 <section id="submitView" class="grid">
-<div class="panel"><div class="eyebrow">Formularz / OI-01</div><h2>Zgłoszenie naruszenia godności</h2>
-<form id="reportForm">
-<div class="field"><label for="category">Rodzaj sprawy</label><select id="category" required><option value="Incydent">Incydent</option><option value="Pochwała">Pochwała (dla konkretnej osoby)</option><option value="Nadmiernie dobra atmosfera">Nadmiernie dobra atmosfera</option><option value="Skarga">Skarga</option><option value="Wniosek">Wniosek</option><option value="Donos">Donos (na konkretną osobę)</option></select></div>
-<div id="typeHint" class="typehint" role="status"></div>
-<div class="field hidden" id="targetField"><label for="targetPerson" id="targetLabel">Na kogo</label><input id="targetPerson" maxlength="80" placeholder="Pseudonim lub imię osoby"></div>
-<div class="field"><label for="title">Tytuł sprawy</label><input id="title" maxlength="90" placeholder="Np. Podejrzanie pozytywna współpraca" required></div>
-<div class="field"><label for="description">Opis zdarzenia</label><textarea id="description" maxlength="1200" placeholder="Prosimy opisać naruszenie. Emocje są dopuszczalne, załączniki mentalne nie." required></textarea></div>
-<div class="field"><label id="sevLabel">Poziom oburzenia (obowiązkowo): <strong id="sevValue">—</strong>/10</label><div class="sevpick" role="radiogroup" aria-labelledby="sevLabel"><label><input type="radio" name="severity" value="1" required><span>1</span></label><label><input type="radio" name="severity" value="2" required><span>2</span></label><label><input type="radio" name="severity" value="3" required><span>3</span></label><label><input type="radio" name="severity" value="4" required><span>4</span></label><label><input type="radio" name="severity" value="5" required><span>5</span></label><label><input type="radio" name="severity" value="6" required><span>6</span></label><label><input type="radio" name="severity" value="7" required><span>7</span></label><label><input type="radio" name="severity" value="8" required><span>8</span></label><label><input type="radio" name="severity" value="9" required><span>9</span></label><label><input type="radio" name="severity" value="10" required><span>10</span></label></div><div class="bar severity-track"><i id="severityBar" style="width:0"></i></div><div class="row severity-caption"><strong id="severityIndicator">NIE WYBRANO</strong><span id="severityHint" class="notice">Instancja czeka na Twój werdykt</span></div></div>
-<div class="field"><label for="nickname" id="nickLabel">Pseudonim sygnalisty (obowiązkowo)</label><input id="nickname" maxlength="32" placeholder="Twoja ksywka" required></div>
-<div class="row"><button id="sendBtn" type="submit">PRZEKAŻ DO INSTANCJI</button><span id="formStatus" class="notice" role="status"></span></div>
-</form></div>
 <div class="panel info"><div class="eyebrow">Instrukcja kancelaryjna</div><h2>Jak to (rzekomo) działa?</h2>
+<a class="button skip" href="#reportForm">PRZEJDŹ DO FORMULARZA ↓</a>
 <p>1. Wylej swój żal do formularza i kliknij „Przekaż do Instancji”. Ulga jest chwilowa, ale darmowa.</p>
 <p>2. Zgłoszenie trafia do panelu Związku, gdzie zostaje otoczone najwyższą troską. Czyli ktoś na nie zerknie, znad kanapki.</p>
 <p>3. Sprawa nabiera biegu. Nie precyzujemy, w którą stronę.</p>
@@ -64,7 +54,19 @@ header h1{color:var(--accent)}header .muted{color:var(--deep)}.panel{border-top:
 <p><strong>Gwarancje Związku:</strong> Instancja ma święte, niezbywalne i jednogłośnie przyjęte prawo olać sprawę, odłożyć ją „na po świętach” (nie wiadomo których) albo nie zrobić z nią absolutnie nic. Brak reakcji to też reakcja, tylko bardziej oszczędna.</p>
 <p>Od decyzji przysługuje odwołanie. Do tej samej Instancji. Która właśnie ma przerwę.</p>
 <div class="notice">Nie wpisuj prawdziwych nazwisk, danych osobowych ani poufnych informacji służbowych. Donosimy z klasą: ksywka wystarczy. Zgłoszenia widzą osoby obsługujące panel i mogą się pojawić na ekranie wydarzenia.</div>
-</div></section>
+</div>
+<div class="panel"><div class="eyebrow">Formularz / OI-01</div><h2>Zgłoszenie naruszenia godności</h2>
+<form id="reportForm">
+<div class="field"><label for="category">Rodzaj sprawy</label><select id="category" required><option value="Incydent">Incydent</option><option value="Pochwała">Pochwała (dla konkretnej osoby)</option><option value="Nadmiernie dobra atmosfera">Nadmiernie dobra atmosfera</option><option value="Skarga">Skarga</option><option value="Wniosek">Wniosek</option><option value="Donos">Donos (na konkretną osobę)</option></select></div>
+<div id="typeHint" class="typehint" role="status"></div>
+<div class="field hidden" id="targetField"><label for="targetPerson" id="targetLabel">Na kogo</label><input id="targetPerson" maxlength="80" placeholder="Pseudonim lub imię osoby"></div>
+<div class="field"><label for="title">Tytuł sprawy</label><input id="title" maxlength="90" placeholder="Np. Podejrzanie pozytywna współpraca" required></div>
+<div class="field"><label for="description">Opis zdarzenia</label><textarea id="description" maxlength="1200" placeholder="Prosimy opisać naruszenie. Emocje są dopuszczalne, załączniki mentalne nie." required></textarea></div>
+<div class="field"><label id="sevLabel">Poziom oburzenia (obowiązkowo): <strong id="sevValue">—</strong>/10</label><div class="sevpick" role="radiogroup" aria-labelledby="sevLabel"><label><input type="radio" name="severity" value="1" required><span>1</span></label><label><input type="radio" name="severity" value="2" required><span>2</span></label><label><input type="radio" name="severity" value="3" required><span>3</span></label><label><input type="radio" name="severity" value="4" required><span>4</span></label><label><input type="radio" name="severity" value="5" required><span>5</span></label><label><input type="radio" name="severity" value="6" required><span>6</span></label><label><input type="radio" name="severity" value="7" required><span>7</span></label><label><input type="radio" name="severity" value="8" required><span>8</span></label><label><input type="radio" name="severity" value="9" required><span>9</span></label><label><input type="radio" name="severity" value="10" required><span>10</span></label></div><div class="bar severity-track"><i id="severityBar" style="width:0"></i></div><div class="row severity-caption"><strong id="severityIndicator">NIE WYBRANO</strong><span id="severityHint" class="notice">Instancja czeka na Twój werdykt</span></div></div>
+<div class="field"><label for="nickname" id="nickLabel">Pseudonim sygnalisty (obowiązkowo)</label><input id="nickname" maxlength="32" placeholder="Twoja ksywka" required></div>
+<div class="row"><button id="sendBtn" type="submit">PRZEKAŻ DO INSTANCJI</button><span id="formStatus" class="notice" role="status"></span></div>
+</form></div>
+</section>
 </main>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
