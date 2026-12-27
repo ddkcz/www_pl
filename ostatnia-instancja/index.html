@@ -2,37 +2,42 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#009fe3">
+<meta name="theme-color" content="#b3202a">
 <title>OSTATNIA INSTANCJA</title>
 <style>
-:root{--bg:#f2f8fb;--panel:#ffffff;--panel2:#e8f5fb;--line:#c9e3ef;--text:#173747;--muted:#557585;--accent:#009fe3;--amber:#e49a21;--red:#d94747;--green:#16865b;--deep:#005b85}
+:root{--bg:#fbf6ec;--panel:#ffffff;--panel2:#f6ecda;--line:#e3d3b2;--text:#23342a;--muted:#66705f;--accent:#b3202a;--amber:#e49a21;--red:#d94747;--green:#16865b;--deep:#14532d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(#009fe322 1px,transparent 1px),linear-gradient(90deg,#009fe322 1px,transparent 1px);background-size:28px 28px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(#b3202a14 1px,transparent 1px),linear-gradient(90deg,#b3202a14 1px,transparent 1px);background-size:28px 28px}
 .shell{max-width:1120px;margin:auto;padding:24px 18px 60px;position:relative}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
 .eyebrow,.meta,.muted{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 h1{font-size:clamp(28px,5vw,46px);line-height:1.05;margin:6px 0}h2{font-size:21px;margin:0 0 14px}
 .tag{border:1px solid var(--accent);color:var(--deep);padding:5px 9px;border-radius:4px;font-size:11px;letter-spacing:.08em;white-space:nowrap}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{min-width:0;background:linear-gradient(145deg,#ffffff,#f5fbfe);border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:0 10px 28px #005b8512}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{min-width:0;background:linear-gradient(145deg,#ffffff,#fffaf0);border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:0 10px 28px #3a1a0018}
 .wide{grid-column:1/-1}.field{margin:12px 0}label{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
-input,select,textarea{width:100%;background:#f8fcfe;border:1px solid var(--line);border-radius:6px;color:var(--text);padding:11px;outline:none;font:inherit}textarea{min-height:110px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+input,select,textarea{width:100%;background:#fffdf8;border:1px solid var(--line);border-radius:6px;color:var(--text);padding:11px;outline:none;font:inherit}textarea{min-height:110px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 button,.button{background:var(--accent);color:#ffffff;border:0;border-radius:6px;padding:11px 15px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-button.secondary,.button.secondary{background:#e5f3f9;color:var(--text);border:1px solid var(--line)}
-button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{min-width:0;overflow-wrap:anywhere;background:#f4fafe;border:1px solid var(--line);border-radius:7px;padding:13px}.stat strong{font-size:27px;display:block;color:var(--accent);font-variant-numeric:tabular-nums}
-.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{background:#e5f3f9;color:var(--muted);border:1px solid var(--line)}.tabs button.active{background:var(--accent);color:#ffffff}
-.report{padding:13px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.report:last-child{border:0}.reporttop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.pill{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:3px 8px;color:var(--amber);text-transform:uppercase;letter-spacing:.04em}.report h3{margin:7px 0 4px;font-size:16px}.report p{margin:4px 0;color:#365969;white-space:pre-wrap}.sev{color:var(--amber);font-weight:700}.empty{color:var(--muted);padding:22px 0}.notice{font-size:13px;color:var(--muted)}.hidden{display:none!important}.bar{height:7px;background:#e1eef4;border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--accent)}.screen header{align-items:center}.screen h1{font-size:clamp(28px,4vw,42px)}
+button.secondary,.button.secondary{background:#f3e9d4;color:var(--text);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{min-width:0;overflow-wrap:anywhere;background:#fdf7ea;border:1px solid var(--line);border-radius:7px;padding:13px}.stat strong{font-size:27px;display:block;color:var(--accent);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{background:#f3e9d4;color:var(--muted);border:1px solid var(--line)}.tabs button.active{background:var(--accent);color:#ffffff}
+.report{padding:13px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.report:last-child{border:0}.reporttop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.pill{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:3px 8px;color:var(--amber);text-transform:uppercase;letter-spacing:.04em}.report h3{margin:7px 0 4px;font-size:16px}.report p{margin:4px 0;color:#43513f;white-space:pre-wrap}.sev{color:var(--amber);font-weight:700}.empty{color:var(--muted);padding:22px 0}.notice{font-size:13px;color:var(--muted)}.hidden{display:none!important}.bar{height:7px;background:#ece0c6;border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--accent)}.screen header{align-items:center}.screen h1{font-size:clamp(28px,4vw,42px)}
 .severity-track{height:10px;margin-top:10px}.severity-track i{transition:width .15s,background .15s;background:var(--amber)}.severity-caption{justify-content:space-between;margin-top:7px}.severity-caption strong{color:var(--amber);letter-spacing:.06em}.person-rank{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.person-rank span:first-child{min-width:0;overflow-wrap:anywhere}.person-rank b{white-space:nowrap;font-variant-numeric:tabular-nums}.person-rank:last-child{border:0}.rank-good{color:var(--green)}.rank-bad{color:var(--red)}
 @media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:repeat(2,1fr)}header{display:block}.tag{display:inline-block;margin-top:8px}}
-.sevpick{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.sevpick label{position:relative;margin:0}.sevpick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.sevpick span{display:block;text-align:center;padding:9px 0;border:1px solid var(--line);border-radius:6px;background:#f8fcfe;color:var(--text);font-size:14px;font-weight:700}.sevpick input:checked+span{background:var(--deep);border-color:var(--deep);color:#fff}.sevpick input:focus-visible+span{outline:2px solid var(--accent);outline-offset:1px}
+.sevpick{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.sevpick label{position:relative;margin:0}.sevpick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.sevpick span{display:block;text-align:center;padding:9px 0;border:1px solid var(--line);border-radius:6px;background:#fffdf8;color:var(--text);font-size:14px;font-weight:700}.sevpick input:checked+span{background:var(--deep);border-color:var(--deep);color:#fff}.sevpick input:focus-visible+span{outline:2px solid var(--accent);outline-offset:1px}
 @media(max-width:480px){.sevpick{grid-template-columns:repeat(5,1fr)}}
+header h1{color:var(--accent)}header .muted{color:var(--deep)}.panel{border-top:4px solid var(--deep)}h2{color:var(--deep)}.shell:before{content:"";position:absolute;left:18px;right:18px;top:8px;height:8px;border-radius:8px;background:repeating-linear-gradient(135deg,#b3202a 0 14px,#fff 14px 22px,#14532d 22px 36px,#fff 36px 44px)}
+.typehint{margin:-4px 0 12px;padding:9px 11px;border-radius:6px;background:var(--panel2);font-size:13px}h3{font-size:16px;margin:18px 0 6px;color:var(--deep)}.types{margin:0;padding-left:18px}.types li{margin:5px 0}.types em{color:var(--accent);font-weight:700;font-style:normal}.contest{margin:16px 0;padding:2px 14px;border:2px dashed #b8860b;border-radius:8px;background:#fff6d8}.contest h3{margin-top:10px}
+@media(min-width:721px){.info{order:-1}}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}#snowBtn{position:fixed;right:8px;bottom:8px;z-index:11;background:#fffdf8;color:var(--deep);border:2px solid #d4af37;padding:6px 10px;font-size:13px}.shell{padding-bottom:70px}
 </style>
 </head>
-<body><main class="shell">
+<body><canvas id="snow" aria-hidden="true"></canvas><button type="button" id="snowBtn">❄ Śnieg</button><main class="shell">
 <header><div><div class="eyebrow">SYSTEM ZGŁOSZEŃ / OSTATNIA INSTANCJA</div><h1>OSTATNIA INSTANCJA</h1><div class="muted">Sama przeciwko wszystkim. Ale za to jednogłośnie.</div></div><div class="tag">STATUS: NADZWYCZAJNY</div></header>
 <section id="submitView" class="grid">
 <div class="panel"><div class="eyebrow">Formularz / OI-01</div><h2>Zgłoszenie naruszenia godności</h2>
 <form id="reportForm">
-<div class="field"><label for="category">Rodzaj sprawy</label><select id="category" required><option value="Incydent">Incydent</option><option value="Pochwała">Pochwała</option><option value="Nadmiernie dobra atmosfera">Nadmiernie dobra atmosfera</option><option value="Skarga">Skarga</option><option value="Wniosek">Wniosek</option><option value="Donos">Donos</option></select></div>
+<div class="field"><label for="category">Rodzaj sprawy</label><select id="category" required><option value="Incydent">Incydent</option><option value="Pochwała">Pochwała (dla konkretnej osoby)</option><option value="Nadmiernie dobra atmosfera">Nadmiernie dobra atmosfera</option><option value="Skarga">Skarga</option><option value="Wniosek">Wniosek</option><option value="Donos">Donos (na konkretną osobę)</option></select></div>
+<div id="typeHint" class="typehint" role="status"></div>
 <div class="field hidden" id="targetField"><label for="targetPerson" id="targetLabel">Na kogo</label><input id="targetPerson" maxlength="80" placeholder="Pseudonim lub imię osoby"></div>
 <div class="field"><label for="title">Tytuł sprawy</label><input id="title" maxlength="90" placeholder="Np. Podejrzanie pozytywna współpraca" required></div>
 <div class="field"><label for="description">Opis zdarzenia</label><textarea id="description" maxlength="1200" placeholder="Prosimy opisać naruszenie. Emocje są dopuszczalne, załączniki mentalne nie." required></textarea></div>
@@ -40,10 +45,22 @@ button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:10px;flex-wrap:wrap
 <div class="field"><label for="nickname" id="nickLabel">Pseudonim sygnalisty (obowiązkowo)</label><input id="nickname" maxlength="32" placeholder="Twoja ksywka" required></div>
 <div class="row"><button id="sendBtn" type="submit">PRZEKAŻ DO INSTANCJI</button><span id="formStatus" class="notice" role="status"></span></div>
 </form></div>
-<div class="panel"><div class="eyebrow">Instrukcja kancelaryjna</div><h2>Jak to (rzekomo) działa?</h2>
+<div class="panel info"><div class="eyebrow">Instrukcja kancelaryjna</div><h2>Jak to (rzekomo) działa?</h2>
 <p>1. Wylej swój żal do formularza i kliknij „Przekaż do Instancji”. Ulga jest chwilowa, ale darmowa.</p>
 <p>2. Zgłoszenie trafia do panelu Związku, gdzie zostaje otoczone najwyższą troską. Czyli ktoś na nie zerknie, znad kanapki.</p>
 <p>3. Sprawa nabiera biegu. Nie precyzujemy, w którą stronę.</p>
+<h3>Rodzaje zgłoszeń</h3>
+<ul class="types">
+<li><b>Donos</b> <em>na konkretną osobę</em>: ktoś coś przeskrobał i Instancja musi wiedzieć kto.</li>
+<li><b>Pochwała</b> <em>dla konkretnej osoby</em>: ktoś zrobił coś dobrego. Zdarza się.</li>
+<li><b>Skarga</b>: coś Cię boli, ale bez wskazywania palcem.</li>
+<li><b>Wniosek</b>: czegoś żądasz, np. drugiej porcji sernika.</li>
+<li><b>Incydent</b>: coś się wydarzyło. Świadkowie milczą.</li>
+<li><b>Nadmiernie dobra atmosfera</b>: jest podejrzanie miło. Trzeba to zbadać.</li>
+</ul>
+<div class="contest"><h3>🏆 Konkurs na Najlepszego Sygnalistę</h3>
+<p>Prowadzimy ranking sygnalistów. Liczy się <b>każde zgłoszenie, dowolnego typu</b>. Podpisuj się zawsze tą samą ksywką, bo inaczej Twoja chwała rozejdzie się po kościach.</p>
+<p>Nagroda: wieczny szacunek Związku. Odbiór po świętach (nie wiadomo których).</p></div>
 <p><strong>Gwarancje Związku:</strong> Instancja ma święte, niezbywalne i jednogłośnie przyjęte prawo olać sprawę, odłożyć ją „na po świętach” (nie wiadomo których) albo nie zrobić z nią absolutnie nic. Brak reakcji to też reakcja, tylko bardziej oszczędna.</p>
 <p>Od decyzji przysługuje odwołanie. Do tej samej Instancji. Która właśnie ma przerwę.</p>
 <div class="notice">Nie wpisuj prawdziwych nazwisk, danych osobowych ani poufnych informacji służbowych. Donosimy z klasą: ksywka wystarczy. Zgłoszenia widzą osoby obsługujące panel i mogą się pojawić na ekranie wydarzenia.</div>
@@ -85,11 +102,20 @@ function updateSeverity(){
   $('severityIndicator').style.color=color;
   $('severityHint').textContent=hint;
 }
+const TYPE_HINTS = {
+  'Incydent':'Coś się wydarzyło. Bez wskazywania osób.',
+  'Pochwała':'👤 Dotyczy KONKRETNEJ OSOBY. Napisz niżej, kogo chwalisz.',
+  'Nadmiernie dobra atmosfera':'Jest podejrzanie miło. Bez wskazywania osób.',
+  'Skarga':'Coś Cię boli. Bez wskazywania osób.',
+  'Wniosek':'Czegoś żądasz. Bez wskazywania osób.',
+  'Donos':'👤 Dotyczy KONKRETNEJ OSOBY. Napisz niżej, na kogo donosisz.'
+};
 function updateTargetField(){
   const category=$('category').value;
   const needsTarget=TARGET_CATEGORIES.includes(category);
   $('targetField').classList.toggle('hidden',!needsTarget);
   $('targetPerson').required=needsTarget;
+  $('typeHint').textContent=TYPE_HINTS[category];
   $('targetLabel').textContent=category==='Pochwała'?'Kogo chwalisz':'Na kogo';
   if(!needsTarget) $('targetPerson').value='';
 }
@@ -119,4 +145,31 @@ $('reportForm').addEventListener('submit',async e=>{
   $('formStatus').textContent='Przyjęto. Wniosek otrzymał bieg.';
 });
 
+
+// padający śnieg (przycisk w rogu włącza i wyłącza)
+const snow=$('snow'), ctx=snow.getContext('2d');
+let flakes=[], snowing=!matchMedia('(prefers-reduced-motion: reduce)').matches, frame=0, before=0;
+function sizeSnow(){
+  snow.width=innerWidth; snow.height=innerHeight;
+  flakes=Array.from({length:Math.min(110,Math.round(innerWidth/10))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3,v:20+Math.random()*50,p:Math.random()*6}));
+}
+function drawSnow(t){
+  const dt=Math.min(.05,(t-before)/1000||0); before=t;
+  ctx.clearRect(0,0,snow.width,snow.height);
+  ctx.fillStyle='#8fbbdb'; ctx.globalAlpha=.75;
+  for(const f of flakes){
+    f.y+=f.v*dt; f.x+=Math.sin(t/900+f.p)*12*dt;
+    if(f.y>snow.height+5){f.y=-5; f.x=Math.random()*snow.width;}
+    ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,7); ctx.fill();
+  }
+  frame=requestAnimationFrame(drawSnow);
+}
+function setSnow(on){
+  cancelAnimationFrame(frame); snowing=on; before=0;
+  if(on) frame=requestAnimationFrame(drawSnow); else ctx.clearRect(0,0,snow.width,snow.height);
+  $('snowBtn').setAttribute('aria-pressed',on);
+}
+addEventListener('resize',()=>{ if(innerWidth!==snow.width) sizeSnow(); else snow.height=innerHeight; });
+$('snowBtn').addEventListener('click',()=>setSnow(!snowing));
+sizeSnow(); setSnow(snowing);
 </script></body></html>
