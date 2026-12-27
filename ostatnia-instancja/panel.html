@@ -48,21 +48,25 @@ body.screen header{border-color:#d4af3766}body.screen header h1{color:#fff}body.
 #fx .sub{font-size:clamp(16px,3vw,32px);z-index:2;max-width:900px;overflow-wrap:anywhere;text-shadow:0 2px 6px #000}
 #fx .drop{position:absolute;top:-80px;animation:drop linear forwards;pointer-events:none}@keyframes drop{to{transform:translateY(115vh) rotate(540deg)}}
 #fx .rod{position:absolute;right:-20px;bottom:6vh;width:min(46vw,520px);animation:whip 1.6s ease-in-out both;transform-origin:100% 80%;pointer-events:none}@keyframes whip{0%{transform:translateX(110%) rotate(30deg)}35%{transform:none}55%{transform:rotate(-28deg)}70%{transform:rotate(14deg)}100%{transform:none}}
+#fx.praise{background:#0f5c38f2}#fx.shame{background:#3b0a10f2}
 #fx.strike{animation:siren 1s steps(1) infinite}@keyframes siren{0%{background:#a80f1cf2}50%{background:#4d050cf2}}
 @media(prefers-reduced-motion:reduce){#fx,#fx *,.bauble.new{animation:none!important}#fx.strike{background:#a80f1cf2}#fx .drop{display:none}}
 .dash{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-bottom:16px}
 @media(min-width:900px) and (min-height:560px){
 .shell{max-width:none;padding:14px 16px 40px}.shell:before{top:2px;height:6px}
-.dash{height:calc(100vh - 28px);height:calc(100dvh - 28px);grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head head" "board board board" "good tree sig" "bad tree sig"}
+.dash{height:calc(100vh - 28px);height:calc(100dvh - 28px);grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head head" "board board board" "good tree sig" "bad tree review"}
 .dash header{grid-area:head;margin:0;padding:0 0 8px;align-items:center}.dash header h1{font-size:clamp(24px,3.6vh,46px);margin:2px 0}.dash header .eyebrow{display:none}
 .dash .panel{min-height:0;padding:10px 14px;display:flex;flex-direction:column}.dash h2{font-size:clamp(15px,2.3vh,24px);margin:0 0 4px}.dash .panel>.eyebrow{display:none}
-[data-area=board]{grid-area:board}[data-area=good]{grid-area:good}[data-area=bad]{grid-area:bad}[data-area=sig]{grid-area:sig}[data-area=tree]{grid-area:tree}
+[data-area=board]{grid-area:board}[data-area=good]{grid-area:good}[data-area=bad]{grid-area:bad}[data-area=sig]{grid-area:sig}[data-area=review]{grid-area:review;overflow:hidden}#nextCase{overflow:hidden;overflow-wrap:anywhere;min-height:0}[data-area=tree]{grid-area:tree}
 [data-area=board]>.row .eyebrow{display:none}[data-area=board] .stat{padding:5px 12px}[data-area=board] .stat strong{font-size:clamp(18px,3vh,32px)!important}
 [data-area=board]>.eyebrow{display:none}.dash .legend{margin-top:8px}.dash .legend div{padding:3px 8px;border-top-width:4px}
-#praisedRanking,#reportedRanking,#signalerRanking{flex:1;min-height:0;overflow:auto;font-size:clamp(14px,2.1vh,22px)}.dash .person-rank{padding:.25em 0}
+#praisedRanking,#reportedRanking,#signalerRanking{flex:1;min-height:0;overflow:auto;font-size:clamp(14px,2.1vh,22px)}.dash .person-rank{padding:.1em 0;line-height:1.4}
 .dash #tree{flex:1;min-height:0;height:0;max-width:none;width:100%}.dash #treeInfo{font-size:12px}.dash #treeKey{font-size:11px;margin-top:2px;gap:8px}
 }
 @media(min-width:900px) and (max-height:760px){.dash header .muted{display:none}.dash .legend div{font-size:0}.dash .legend b{font-size:12px}}
+#pendingBtn{width:100%;background:#b3202a;color:#fff;font-size:clamp(16px,2.8vh,28px);padding:clamp(8px,1.8vh,20px) 12px;margin:4px 0 8px}#pendingBtn.waiting{animation:wait 1.6s ease-in-out infinite}#pendingBtn.done{background:#16865b}@keyframes wait{50%{box-shadow:0 0 0 7px #d4af3766}}
+#caseDialog .verdicts button{font-size:16px;padding:12px 16px}#caseSkip{margin-top:12px}
+@media(prefers-reduced-motion:reduce){#pendingBtn.waiting{animation:none}}
 </style>
 </head>
 <body class="screen"><canvas id="snow" aria-hidden="true"></canvas><main class="shell">
@@ -78,12 +82,13 @@ body.screen header{border-color:#d4af3766}body.screen header h1{color:#fff}body.
 <div data-state="STRAJK" style="--c:var(--red)"><b>STRAJK · od 8</b>Odłożyć sztućce.</div>
 </div>
 </div>
-<div data-area="good" class="panel"><div class="eyebrow">Ranking</div><h2>👍 Pochwaleni</h2><div id="praisedRanking" class="notice">Oczekiwanie na dane…</div></div>
-<div data-area="bad" class="panel"><div class="eyebrow">Ranking</div><h2>⚑ Z donosem</h2><div id="reportedRanking" class="notice">Oczekiwanie na dane…</div></div>
+<div data-area="good" class="panel"><div class="eyebrow">Ranking</div><h2>👍 Pochwaleni · TOP 5</h2><div id="praisedRanking" class="notice">Oczekiwanie na dane…</div></div>
+<div data-area="bad" class="panel"><div class="eyebrow">Ranking</div><h2>⚑ Z donosem · TOP 5</h2><div id="reportedRanking" class="notice">Oczekiwanie na dane…</div></div>
 <div data-area="tree" class="panel wide treepanel"><div class="eyebrow">Świąteczny monitoring</div><h2>🎄 Choinka donosów</h2>
 <svg id="tree" viewBox="0 0 600 640" role="group" aria-label="Choinka ze zgłoszeniami"></svg>
 <div id="treeInfo" class="notice" role="status"></div><div id="treeKey" class="row"></div></div>
-<div data-area="sig" class="panel wide"><div class="eyebrow">Ranking</div><h2>🏆 Sygnaliści</h2><div id="signalerRanking" class="notice">Oczekiwanie na dane…</div></div>
+<div data-area="sig" class="panel wide"><div class="eyebrow">Ranking</div><h2>🏆 Sygnaliści · TOP 5</h2><div id="signalerRanking" class="notice">Oczekiwanie na dane…</div></div>
+<div data-area="review" class="panel reviewpanel"><h2>⚖️ Rozpatrywanie</h2><button type="button" id="pendingBtn">Do rozpatrzenia: 0</button><div id="nextCase" class="notice"></div></div>
 </div>
 <section id="screenView">
 <div class="grid">
@@ -91,6 +96,9 @@ body.screen header{border-color:#d4af3766}body.screen header h1{color:#fff}body.
 <div class="panel"><div class="eyebrow">Wykres 1</div><h2>Decyzje Instancji</h2><div id="verdictChart" class="notice">Oczekiwanie na dane…</div></div>
 <div class="panel"><div class="eyebrow">Wykres 2</div><h2>Rozkład oburzenia (1–10)</h2><div id="severityChart" class="notice">Oczekiwanie na dane…</div></div>
 <div class="panel wide"><div class="eyebrow">Wykres 3</div><h2>Zgłoszenia w czasie (co 30 minut)</h2><div id="timeChart" class="notice">Oczekiwanie na dane…</div></div>
+<div class="panel"><div class="eyebrow">Ranking</div><h2>👍 Pochwaleni: pełny ranking</h2><div id="praisedFull" class="notice">Oczekiwanie na dane…</div></div>
+<div class="panel"><div class="eyebrow">Ranking</div><h2>⚑ Z donosem: pełny ranking</h2><div id="reportedFull" class="notice">Oczekiwanie na dane…</div></div>
+<div class="panel wide"><div class="eyebrow">Ranking</div><h2>🏆 Sygnaliści: pełny ranking</h2><div id="signalerFull" class="notice">Oczekiwanie na dane…</div></div>
 <div class="panel wide"><div class="eyebrow">Ostatnie decyzje</div><h2>Napływające sprawy</h2><div class="eyebrow">Rodzaj sprawy</div><div class="row" id="filters" style="margin-bottom:10px"></div>
 <div class="field" style="max-width:260px"><label for="sort">Sortowanie</label><select id="sort"><option value="new">Od najnowszych</option><option value="category">Według rodzaju sprawy</option><option value="verdict">Według decyzji</option><option value="severity">Od największego oburzenia</option></select></div>
 <div class="eyebrow">Decyzja</div><div class="row" id="verdictFilters" style="margin:6px 0"></div>
@@ -98,7 +106,7 @@ body.screen header{border-color:#d4af3766}body.screen header h1{color:#fff}body.
 <div id="reports"><div class="empty">Oczekiwanie na pierwsze zgłoszenie…</div></div></div>
 </div></section>
 </main>
-<dialog id="caseDialog"><button type="button" id="caseClose">ZAMKNIJ ✕</button><div id="caseBody"></div></dialog>
+<dialog id="caseDialog"><button type="button" id="caseClose">ZAMKNIJ ✕</button><div id="caseBody"></div><div id="caseStatus" class="notice" role="status"></div><button type="button" id="caseSkip">POMIŃ, NASTĘPNA →</button></dialog>
 <div id="fx" class="hidden" role="alert"></div>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -121,7 +129,7 @@ const VERDICTS = ['ODDALAM', 'ODRZUCAM', 'NIECH BĘDZIE', 'WYMAGANA ŁAPÓWKA'];
 const cleanName = s => String(s??'').trim().replace(/\s+/g,' ');
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-function ranking(id,rows,field,unit,empty,cls){
+function ranking(id,rows,field,unit,empty,cls,limit=Infinity){
   const people=new Map();
   rows.forEach(r=>{
     const name=cleanName(r[field]); if(!name)return;
@@ -130,12 +138,15 @@ function ranking(id,rows,field,unit,empty,cls){
     people.get(key).count++;
   });
   const entries=[...people.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'pl'));
-  $(id).innerHTML=entries.map((p,i)=>`<div class="person-rank"><span>${i+1}. ${escapeHtml(p.name)}</span><b class="${cls}">${unit}: ${p.count}</b></div>`).join('')||empty;
+  $(id).innerHTML=entries.slice(0,limit).map((p,i)=>`<div class="person-rank"><span>${i+1}. ${escapeHtml(p.name)}</span><b class="${cls}">${unit}: ${p.count}</b></div>`).join('')||empty;
 }
 function renderRankings(){
-  ranking('praisedRanking',reports.filter(r=>r.category==='Pochwała'),'target_person','pochwały','Nikt jeszcze nie zasłużył.','rank-good');
-  ranking('reportedRanking',reports.filter(r=>r.category==='Donos'),'target_person','donosy','Na nikogo jeszcze nie doniesiono.','rank-bad');
-  ranking('signalerRanking',reports,'nickname','zgłoszenia','Nikt jeszcze nic nie zgłosił.','');
+  ranking('praisedRanking',reports.filter(r=>r.category==='Pochwała'),'target_person','pochwały','Nikt jeszcze nie zasłużył.','rank-good',5);
+  ranking('praisedFull',reports.filter(r=>r.category==='Pochwała'),'target_person','pochwały','Nikt jeszcze nie zasłużył.','rank-good');
+  ranking('reportedRanking',reports.filter(r=>r.category==='Donos'),'target_person','donosy','Na nikogo jeszcze nie doniesiono.','rank-bad',5);
+  ranking('reportedFull',reports.filter(r=>r.category==='Donos'),'target_person','donosy','Na nikogo jeszcze nie doniesiono.','rank-bad');
+  ranking('signalerRanking',reports,'nickname','zgłoszenia','Nikt jeszcze nic nie zgłosił.','',5);
+  ranking('signalerFull',reports,'nickname','zgłoszenia','Nikt jeszcze nic nie zgłosił.','');
 }
 function columns(items){
   const max=Math.max(1,...items.map(x=>x.n));
@@ -179,6 +190,7 @@ function render(){
   renderRankings();
   renderCharts();
   renderTree();
+  renderPending();
   document.querySelectorAll('#legend div').forEach(d=>d.classList.toggle('now',d.dataset.state===$('systemState').textContent));
 }
 function renderFilters(counts){
@@ -219,9 +231,9 @@ document.addEventListener('click',async e=>{
   b.disabled=true;
   const {error}=await db.rpc('set_verdict',{p_key:panelKey,p_id:report.id,p_verdict:verdict});
   b.disabled=false;
-  if(error){$('verdictStatus').textContent='Nie zapisano decyzji: '+error.message;return;}
+  if(error){$('verdictStatus').textContent=$('caseStatus').textContent='Nie zapisano decyzji: '+error.message;return;}
   $('verdictStatus').textContent='';
-  report.verdict=verdict; lastData=JSON.stringify(reports); renderList(); renderCharts();
+  report.verdict=verdict; lastData=JSON.stringify(reports); renderList(); renderCharts(); renderPending();
   if($('caseDialog').open) $('caseBody').innerHTML=card(report);
   if(verdict) celebrate(report,verdict);
 });
@@ -281,11 +293,13 @@ function renderTree(){
 }
 function openCase(id){
   const r=reports.find(x=>Number(x.id)===Number(id)); if(!r)return;
-  $('caseBody').innerHTML=card(r); $('caseDialog').showModal();
+  current=keyOf(r);
+  $('caseBody').innerHTML=card(r); $('caseStatus').textContent=''; $('caseSkip').hidden=!reviewing;
+  $('caseDialog').showModal();
 }
 $('tree').addEventListener('click',e=>{const b=e.target.closest('.bauble'); if(b) openCase(b.dataset.id);});
 $('tree').addEventListener('keydown',e=>{const b=e.target.closest('.bauble'); if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault(); openCase(b.dataset.id);}});
-$('caseClose').addEventListener('click',()=>$('caseDialog').close());
+$('caseClose').addEventListener('click',()=>{reviewing=false; $('caseDialog').close();});
 
 // Przeglądarka pozwala na dźwięk dopiero po kliknięciu, stąd przycisk.
 let audio=null, soundOn=false, voices=[];
@@ -301,6 +315,32 @@ function jingle(){
   if(!soundOn||!audio) return;
   audio.resume();
   [[1319,0],[1568,.13],[2093,.26]].forEach(([f,t])=>{tone(f,t,.45,'sine',.18); tone(f*2.76,t,.12,'sine',.04);});
+}
+// brawa: dużo krótkich, losowych "klaśnięć" z szumu
+function applause(){
+  if(!soundOn||!audio) return;
+  audio.resume();
+  const clap=audio.createBuffer(1,Math.round(audio.sampleRate*.05),audio.sampleRate), data=clap.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*Math.exp(-i/(data.length/6));
+  for(let i=0;i<220;i++){
+    const src=audio.createBufferSource(), band=audio.createBiquadFilter(), g=audio.createGain();
+    const t=Math.random()*3;
+    src.buffer=clap; band.type='bandpass'; band.frequency.value=900+Math.random()*1800; band.Q.value=.8;
+    g.gain.value=(.15+Math.random()*.25)*Math.min(1,t*3+.2)*Math.min(1,(3.1-t));
+    src.connect(band).connect(g).connect(audio.destination); src.start(audio.currentTime+t); voices.push(src);
+  }
+}
+// smutny puzon: "łaaa, łaaa, łaaaaa"
+function boo(){
+  if(!soundOn||!audio) return;
+  audio.resume();
+  [[233,0,.4],[220,.45,.4],[208,.9,.4],[196,1.35,1.4]].forEach(([f,start,length])=>{
+    const o=audio.createOscillator(), low=audio.createBiquadFilter(), g=audio.createGain(), t=audio.currentTime+start;
+    o.type='sawtooth'; o.frequency.setValueAtTime(f,t); if(length>1) o.frequency.linearRampToValueAtTime(f*.87,t+length);
+    low.type='lowpass'; low.frequency.value=900;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.3,t+.06); g.gain.linearRampToValueAtTime(0,t+length);
+    o.connect(low).connect(g).connect(audio.destination); o.start(t); o.stop(t+length+.02); voices.push(o);
+  });
 }
 // syrena: na przemian wysoki i niski ton, na koniec dzwoneczki
 function siren(){
@@ -321,13 +361,53 @@ $('fullBtn').addEventListener('click',()=>{
 });
 
 let fxTimer=0;
+const queue=[];
 function closeFx(){stopSound(); clearTimeout(fxTimer); $('fx').className='hidden'; $('fx').innerHTML='';}
 function showFx(html,cls,ms){
   closeFx(); if($('caseDialog').open) $('caseDialog').close();
-  $('fx').innerHTML=html; $('fx').className=cls; fxTimer=setTimeout(closeFx,ms);
+  $('fx').innerHTML=html; $('fx').className=cls; fxTimer=setTimeout(dismissFx,ms);
 }
-$('fx').addEventListener('click',closeFx);
-addEventListener('keydown',e=>{if(e.key==='Escape') closeFx();});
+function dismissFx(){closeFx(); setTimeout(nextFx,300);}
+// ---------- rozpatrywanie spraw po kolei ----------
+let reviewing=false, skipped=new Set(), current=null;
+const pendingCases=()=>reports.filter(r=>!r.verdict).sort((a,b)=>Number(a.id)-Number(b.id));
+function renderPending(){
+  const list=pendingCases(), n=list.length;
+  $('nextCase').textContent=n?`Następna w kolejce: ${list[0].category} „${list[0].title}”`:'Związek może wracać do pierogów.';
+  $('pendingBtn').textContent=n?`Do rozpatrzenia: ${n}`:'✅ Wszystko rozpatrzone';
+  $('pendingBtn').className=n?'waiting':'done';
+}
+function openPending(){
+  if(!reviewing||$('caseDialog').open||$('fx').className!=='hidden') return;
+  let list=pendingCases().filter(r=>!skipped.has(keyOf(r)));
+  if(!list.length){skipped.clear(); list=pendingCases();} // pominięte wracają na koniec
+  if(!list.length){reviewing=false; return;}
+  // po pominięciu ostatniej sprawy nie pokazujemy od razu tej samej, jeśli są inne
+  openCase((list.find(r=>keyOf(r)!==current)||list[0]).id);
+}
+$('pendingBtn').addEventListener('click',()=>{reviewing=true; skipped.clear(); current=null; openPending();});
+$('caseSkip').addEventListener('click',()=>{skipped.add(current); $('caseDialog').close(); openPending();});
+$('caseDialog').addEventListener('cancel',()=>{reviewing=false;});
+// następny popup czeka, aż zniknie poprzedni i zamkniesz otwartą sprawę
+function nextFx(){
+  if($('fx').className!=='hidden'||$('caseDialog').open) return;
+  if(!queue.length){openPending(); return;}
+  const item=queue.shift();
+  showFx(item.html,item.cls,item.ms); item.sound();
+}
+$('caseDialog').addEventListener('close',nextFx);
+function personPopup(r){
+  const praise=r.category==='Pochwała';
+  return {
+    cls:praise?'praise':'shame', ms:5000, sound:praise?applause:boo,
+    html:rain(praise?['👏','🎉','⭐','🎁']:['👎','🪨','😱'],35)
+      +`<div class="sub">${praise?'👏 BRAWA DLA 👏':'👎 UWAGA! WPŁYNĄŁ DONOS NA 👎'}</div>`
+      +`<div class="big ${praise?'v2':'v1'}">${escapeHtml(cleanName(r.target_person))}</div>`
+      +`<div class="sub">„${escapeHtml(r.title)}”<br>${praise?'Związek klaszcze na stojąco.':'Buuu! Oj, nieładnie… Rózga już się grzeje.'}</div>`
+  };
+}
+$('fx').addEventListener('click',dismissFx);
+addEventListener('keydown',e=>{if(e.key==='Escape') dismissFx();});
 function rain(icons,n=45){
   return Array.from({length:n},(_,i)=>`<span class="drop" aria-hidden="true" style="left:${Math.random()*100}%;font-size:${30+Math.random()*40}px;animation-duration:${1.6+Math.random()*1.6}s;animation-delay:${Math.random()*.9}s">${icons[i%icons.length]}</span>`).join('');
 }
@@ -343,12 +423,21 @@ function celebrate(report,verdict){
 let known=null; // przy pierwszym wczytaniu nie alarmujemy o starych sprawach
 function checkAlarm(){
   const added=known?reports.filter(r=>!known.has(keyOf(r))):[];
-  const fresh=added.filter(r=>Number(r.severity)===10);
   known=new Set(reports.map(keyOf));
-  if(!fresh.length){ if(added.length&&!$('fx').classList.contains('strike')) jingle(); return; }
-  const r=fresh[0];
-  showFx(`<div class="big">🚨 STRAJK PRZY STOLE 🚨</div><div class="sub">Oburzenie 10/10${fresh.length>1?' (spraw: '+fresh.length+')':''}<br><b>${escapeHtml(r.category)}: „${escapeHtml(r.title)}”</b>${r.target_person?'<br>Dotyczy: '+escapeHtml(r.target_person):''}<br>Zgłasza: ${escapeHtml(r.nickname||'Anonim')}</div>`,'strike',8000);
-  siren();
+  if(!added.length) return;
+  added.reverse(); // od najstarszego
+  const strikes=added.filter(r=>Number(r.severity)===10);
+  const people=added.filter(r=>TARGET_CATEGORIES.includes(r.category)&&cleanName(r.target_person));
+  queue.push(...people.map(personPopup));
+  if(queue.length>5) queue.splice(0,queue.length-5); // bez wielominutowych zaległości
+  if(strikes.length){
+    const r=strikes[0];
+    showFx(`<div class="big">🚨 STRAJK PRZY STOLE 🚨</div><div class="sub">Oburzenie 10/10${strikes.length>1?' (spraw: '+strikes.length+')':''}<br><b>${escapeHtml(r.category)}: „${escapeHtml(r.title)}”</b>${r.target_person?'<br>Dotyczy: '+escapeHtml(r.target_person):''}<br>Zgłasza: ${escapeHtml(r.nickname||'Anonim')}</div>`,'strike',8000);
+    siren();
+    return;
+  }
+  if((!people.length||$('caseDialog').open)&&$('fx').className==='hidden') jingle();
+  nextFx();
 }
 
 window.addEventListener('hashchange',()=>location.reload());
