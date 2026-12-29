@@ -70,11 +70,21 @@ body.screen header{border-color:#d4af3766}body.screen header h1{color:#fff}body.
 #pendingBtn{width:100%;background:#b3202a;color:#fff;font-size:clamp(16px,2.8vh,28px);padding:clamp(8px,1.8vh,20px) 12px;margin:4px 0 8px}#pendingBtn.waiting{animation:wait 1.6s ease-in-out infinite}#pendingBtn.done{background:#16865b}@keyframes wait{50%{box-shadow:0 0 0 7px #d4af3766}}
 #caseDialog .verdicts button{font-size:16px;padding:12px 16px}#caseSkip{margin-top:12px}
 @media(prefers-reduced-motion:reduce){#pendingBtn.waiting{animation:none}}
+#report{display:none}
+@media print{
+@page{size:A4;margin:14mm}
+body>*:not(#report){display:none!important}body,body.screen{background:#fff!important}body:before,body.screen:before{display:none!important}
+#report{display:block;color:#23342a;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#report h1{color:#b3202a;font-size:24pt;margin:0}#report h2{color:#14532d;font-size:14pt;margin:18px 0 6px;border-bottom:2px solid #d4af37;break-after:avoid}
+#report table{width:100%;border-collapse:collapse}#report td,#report th{text-align:left;padding:3px 8px 3px 0;border-bottom:1px solid #e3d3b2;vertical-align:top}
+#report tr,#report .case{break-inside:avoid}#report .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}#report .cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+#report .case{border:1px solid #e3d3b2;border-radius:6px;padding:8px 10px;margin:7px 0;overflow-wrap:anywhere}#report .case p{margin:4px 0;white-space:pre-wrap}#report small{color:#66705f}
+}
 </style>
 </head>
 <body class="screen"><canvas id="snow" aria-hidden="true"></canvas><main class="shell">
 <div class="dash">
-<header><div><div class="eyebrow">SYSTEM ZGŁOSZEŃ / OSTATNIA INSTANCJA</div><h1>OSTATNIA INSTANCJA</h1><div class="muted">Sama przeciwko wszystkim. Ale za to jednogłośnie.</div></div><div id="controls"><button type="button" id="soundBtn">🔇 Włącz dźwięk</button><button type="button" id="snowBtn">❄ Śnieg</button><button type="button" id="fullBtn">⛶ Pełny ekran</button></div></header>
+<header><div><div class="eyebrow">SYSTEM ZGŁOSZEŃ / OSTATNIA INSTANCJA</div><h1>OSTATNIA INSTANCJA</h1><div class="muted">Sama przeciwko wszystkim. Ale za to jednogłośnie.</div></div><div id="controls"><button type="button" id="soundBtn">🔇 Włącz dźwięk</button><button type="button" id="snowBtn">❄ Śnieg</button><button type="button" id="fullBtn">⛶ Pełny ekran</button><button type="button" id="reportBtn">📄 Raport PDF</button></div></header>
 <div data-area="board" class="panel wide"><div class="row" style="justify-content:space-between"><div><div class="eyebrow">Tablica operacyjna / transmisja na żywo</div><h2>Rejestr zgłoszeń</h2></div><div class="tag" id="liveState">ŁĄCZENIE…</div></div>
 <div class="stats"><div class="stat"><span class="muted">Zgłoszenia</span><strong id="count">0</strong></div><div class="stat"><span class="muted">Śr. oburzenie</span><strong id="average">—</strong></div><div class="stat"><span class="muted">Najczęstsza kategoria</span><strong id="topCategory" style="font-size:18px">—</strong></div><div class="stat"><span class="muted">Stan systemu</span><strong id="systemState" style="font-size:18px">SPOKÓJ</strong></div></div>
 <div class="eyebrow" style="margin-top:16px">Legenda stanu systemu (wg średniego oburzenia)</div>
@@ -109,6 +119,7 @@ body.screen header{border-color:#d4af3766}body.screen header h1{color:#fff}body.
 <div id="reports"><div class="empty">Oczekiwanie na pierwsze zgłoszenie…</div></div></div>
 </div></section>
 </main>
+<div id="report"></div>
 <dialog id="caseDialog"><button type="button" id="caseClose">ZAMKNIJ ✕</button><div id="caseBody"></div><div id="caseStatus" class="notice" role="status"></div><button type="button" id="caseSkip">POMIŃ, NASTĘPNA →</button></dialog>
 <div id="fx" class="hidden" role="alert"></div>
 <script type="module">
@@ -479,6 +490,38 @@ function checkAlarm(){
   if($('caseDialog').open||(!urgent&&!people.length&&$('fx').className==='hidden')) jingle();
   nextFx();
 }
+
+// ---------- raport PDF (przez okno drukowania) ----------
+function countBy(rows,field){
+  const map=new Map();
+  rows.forEach(r=>{
+    const name=cleanName(r[field]); if(!name)return;
+    const key=name.toLocaleLowerCase('pl-PL');
+    if(!map.has(key)) map.set(key,[name,0]);
+    map.get(key)[1]++;
+  });
+  return [...map.values()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pl'));
+}
+const table=rows=>rows.length?`<table>${rows.map(([k,v])=>`<tr><td>${escapeHtml(k)}</td><td><b>${escapeHtml(v)}</b></td></tr>`).join('')}</table>`:'<small>Brak.</small>';
+const section=(title,rows)=>`<div><h2>${title}</h2>${table(rows)}</div>`;
+function buildReport(){
+  const list=[...reports].sort((a,b)=>Number(a.id)-Number(b.id));
+  const avg=list.length?(list.reduce((a,r)=>a+Number(r.severity),0)/list.length).toFixed(1):'—';
+  const decisions=[...VERDICTS.map(v=>[v,list.filter(r=>r.verdict===v).length]),['Bez decyzji',list.filter(r=>!r.verdict).length]];
+  $('report').innerHTML=`<h1>OSTATNIA INSTANCJA</h1><div>Raport końcowy Związku · ${new Date().toLocaleString('pl-PL')}</div>
+<div class="cols2">${section('Podsumowanie',[['Zgłoszenia',list.length],['Średnie oburzenie',avg],['Stan systemu',$('systemState').textContent]])}${section('Decyzje Instancji',decisions)}</div>
+${section('Rodzaje spraw',countBy(list,'category'))}
+<div class="cols3">${section('👍 Pochwaleni',countBy(list.filter(r=>r.category==='Pochwała'),'target_person'))}${section('⚑ Z donosem',countBy(list.filter(r=>r.category==='Donos'),'target_person'))}${section('🏆 Sygnaliści',countBy(list,'nickname'))}</div>
+<h2>Wszystkie sprawy</h2>${list.map((r,i)=>`<div class="case"><b>${i+1}. ${escapeHtml(r.category)}: ${escapeHtml(r.title)}</b>${r.target_person?` · dotyczy: <b>${escapeHtml(r.target_person)}</b>`:''}<p>${escapeHtml(r.description)}</p><small>${escapeHtml(r.nickname||'Anonim')} · ${new Date(r.created_at).toLocaleString('pl-PL')} · oburzenie ${Number(r.severity)}/10</small><br><b>Decyzja: ${escapeHtml(r.verdict||'brak')}</b></div>`).join('')||'<small>Brak zgłoszeń.</small>'}`;
+}
+$('reportBtn').addEventListener('click',()=>{
+  if($('liveState').textContent==='BRAK DOSTĘPU') return;
+  buildReport();
+  const title=document.title;
+  document.title='Raport Ostatniej Instancji'; // domyślna nazwa pliku PDF
+  addEventListener('afterprint',()=>{document.title=title;},{once:true});
+  window.print();
+});
 
 window.addEventListener('hashchange',()=>location.reload());
 // odświeżanie co 4 sekundy
