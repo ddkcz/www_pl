@@ -70,29 +70,26 @@ body.screen header{border-color:#d4af3766}body.screen header h1{color:#fff}body.
 #pendingBtn{width:100%;background:#b3202a;color:#fff;font-size:clamp(16px,2.8vh,28px);padding:clamp(8px,1.8vh,20px) 12px;margin:4px 0 8px}#pendingBtn.waiting{animation:wait 1.6s ease-in-out infinite}#pendingBtn.done{background:#16865b}@keyframes wait{50%{box-shadow:0 0 0 7px #d4af3766}}
 #caseDialog .verdicts button{font-size:16px;padding:12px 16px}#caseSkip{margin-top:12px}
 @media(prefers-reduced-motion:reduce){#pendingBtn.waiting{animation:none}}
-#report{display:none}
-@media print{
-@page{size:A4;margin:11mm}
-html,body,body.screen{background:#fff!important;margin:0}body>*:not(#report){display:none!important}body:before,body.screen:before{display:none!important}
-#report{display:block;color:#23342a;font-size:10pt;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#report{position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#23342a;font-size:10pt;line-height:1.4;}
 .r-stripe{height:9px;border-radius:9px;background:#14532d}
 .r-hero{background:#0f2b20;color:#fff;border:3px solid #d4af37;border-radius:14px;text-align:center;padding:14px 10px 12px;margin:7px 0 10px}
 .r-hero h1{font-size:30pt;margin:0;letter-spacing:.04em;line-height:1.1}.r-hero div{color:#f3e3b5;font-size:9.5pt;letter-spacing:.14em;text-transform:uppercase}
 .r-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.r-stat{background:#fbf6ec;border:1px solid #e3d3b2;border-radius:10px;padding:8px;text-align:center}.r-stat b{display:block;font-size:19pt;color:#b3202a;line-height:1.2}.r-stat span{font-size:8pt;text-transform:uppercase;letter-spacing:.08em;color:#66705f}
 #report h2{color:#14532d;font-size:13pt;margin:13px 0 7px;border-bottom:2px solid #d4af37;padding-bottom:3px;break-after:avoid}
-.r-main{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;break-inside:avoid}.r-tree{text-align:center}.r-tree svg{width:100%;max-height:76mm}.r-tree small{display:block;color:#66705f;font-size:8pt}
+.r-main{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;break-inside:avoid}.r-tree{text-align:center}.r-tree svg{display:block;margin:auto}.r-tree small{display:block;color:#66705f;font-size:8pt}
 .r-bar{display:grid;grid-template-columns:42% 1fr 20px;gap:6px;align-items:center;margin:4px 0;font-size:9pt}.r-bar i{display:block;height:9px;border-radius:9px;background:#ece0c6;overflow:hidden}.r-bar em{display:block;height:100%;background:var(--c)}.r-bar b{text-align:right}
 .r-awards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;break-inside:avoid}.r-award{border:2px solid var(--c);border-radius:12px;text-align:center;padding:8px 6px;background:#fffaf0}.r-award .i{font-size:22pt;line-height:1.2}.r-award span{display:block;font-size:8pt;text-transform:uppercase;letter-spacing:.07em;color:#66705f}.r-award b{display:block;font-size:13pt;color:var(--c);overflow-wrap:anywhere}
-.r-page{break-before:page}.r-top td:first-child{max-width:0;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r-ranks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}.r-ranks table{width:100%;border-collapse:collapse;font-size:9pt}.r-ranks td{padding:3px 2px;border-bottom:1px solid #e3d3b2;overflow-wrap:anywhere}.r-ranks td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:6px}.r-ranks tr{break-inside:avoid}
-.r-cases{columns:2;column-gap:10px}.r-case{break-inside:avoid;border:1px solid #e3d3b2;border-top:5px solid var(--c);border-radius:8px;padding:7px 9px;margin:0 0 9px;background:#fffdf8;overflow-wrap:anywhere}
+.r-cases{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.r-case{break-inside:avoid;border:1px solid #e3d3b2;border-top:5px solid var(--c);border-radius:8px;padding:7px 9px;margin:0 0 9px;background:#fffdf8;overflow-wrap:anywhere}
 .r-case .meta{font-size:7.5pt;color:#66705f;text-transform:uppercase;letter-spacing:.05em}.r-case h3{font-size:10.5pt;margin:2px 0}.r-case p{margin:3px 0;white-space:pre-wrap;font-size:9pt}
 .r-stamp{display:inline-block;margin-top:4px;border:2px solid var(--v,#8a938a);color:var(--v,#8a938a);border-radius:5px;padding:1px 8px;font-weight:800;font-size:8.5pt;letter-spacing:.07em;transform:rotate(-2deg)}
-.r-main h2{margin-top:6px}#report .cols{height:135px;gap:4px}#report .col i{min-height:0;zoom:.75}
-.r-donut{display:flex;gap:28px;align-items:center;justify-content:center;break-inside:avoid}.r-donut svg{width:52mm;height:52mm}.r-donut i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}.r-donut div div{margin:4px 0}
+.r-main h2{margin-top:6px}#report .cols{gap:4px}
+.r-donut{display:flex;gap:28px;align-items:center;justify-content:center;break-inside:avoid}.r-donut i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}.r-donut div div{margin:4px 0}
 .r-foot{text-align:center;color:#66705f;font-size:8.5pt;margin-top:10px;break-inside:avoid}
-}
+
+.r-sheet{width:794px;height:1123px;position:relative;overflow:hidden;background:#fff}
+.r-body{position:absolute;left:42px;top:42px;width:710px;transform-origin:0 0;display:flow-root}
+.r-num{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:9pt;color:#66705f}
 </style>
 </head>
 <body class="screen"><canvas id="snow" aria-hidden="true"></canvas><main class="shell">
@@ -529,7 +526,7 @@ function donut(rows){
     from+=part; return arc;
   }).join('');
   const key=rows.map(([name,n,color])=>`<div><i style="background:${color}"></i>${name}: <b>${n}</b> (${Math.round(100*n/total)}%)</div>`).join('');
-  return `<div class="r-donut"><svg viewBox="0 0 120 120">${arcs}<text x="60" y="66" text-anchor="middle" font-size="18" font-weight="800" fill="#23342a">${total}</text></svg><div>${key}</div></div>`;
+  return `<div class="r-donut"><svg width="196" height="196" viewBox="0 0 120 120">${arcs}<text x="60" y="66" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#23342a">${total}</text></svg><div>${key}</div></div>`;
 }
 const rankTable=(title,rows,limit=Infinity)=>`<div><h2>${title}</h2>${rows.length?`<table>${rows.slice(0,limit).map(([name,n],i)=>`<tr><td>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${escapeHtml(name)}</td><td>${n}</td></tr>`).join('')}</table>`:'<small>Brak.</small>'}</div>`;
 // zwycięzcy, także ex aequo
@@ -542,6 +539,7 @@ function award(icon,title,rows,unit,color){
 function treeForReport(){
   const svg=$('tree').cloneNode(true);
   svg.removeAttribute('id');
+  svg.setAttribute('width','283'); svg.setAttribute('height','302');
   svg.querySelectorAll('.light').forEach(x=>{x.removeAttribute('class'); x.removeAttribute('style');});
   svg.querySelectorAll('[style]').forEach(x=>x.removeAttribute('style'));
   svg.querySelectorAll('.bauble').forEach(x=>{x.removeAttribute('class'); x.removeAttribute('tabindex');});
@@ -560,28 +558,96 @@ function buildReport(){
   const signal=countBy(list,'nickname');
   const time=r=>new Date(r.created_at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
   const date=new Date(list[0]?.created_at||Date.now()).toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'});
-  $('report').innerHTML=`<div class="r-stripe"></div>
+  const page1=`<div class="r-stripe"></div>
 <div class="r-hero"><div>Raport końcowy Związku</div><h1>OSTATNIA INSTANCJA</h1><div>${date} · Sama przeciwko wszystkim</div></div>
 <div class="r-stats">${[['Zgłoszenia',list.length],['Średnie oburzenie',avg],['Stan systemu',$('systemState').textContent],['Rozpatrzone',list.filter(r=>r.verdict).length+'/'+list.length]].map(([k,v])=>`<div class="r-stat"><b>${v}</b><span>${k}</span></div>`).join('')}</div>
 <div class="r-main"><div class="r-tree"><h2>🎄 Choinka donosów</h2>${treeForReport()}<small>Każda bombka to jedno zgłoszenie, w kolorze swojego rodzaju.</small></div>
 <div><h2>⚖️ Decyzje Instancji</h2>${bars(decisions)}<h2>Rodzaje spraw</h2>${bars(kinds)||'<small>Brak.</small>'}</div></div>
 <h2>Nagrody Związku</h2><div class="r-awards">${award('🏆','Najlepszy sygnalista',signal,'zgłoszenia','#9a7400')}${award('👏','Ulubieniec ludu',good,'pochwały','#16865b')}${award('🪨','Rózga wieczoru',bad,'donosy','#b3202a')}</div>
 <div class="r-ranks r-top">${rankTable('👍 Pochwaleni · TOP 5',good,5)}${rankTable('⚑ Z donosem · TOP 5',bad,5)}${rankTable('🏆 Sygnaliści · TOP 5',signal,5)}</div>
-<div class="r-page"><div class="r-stripe"></div></div>
+`;
+  const page2=`<div class="r-stripe"></div>
 <h2>Decyzje Instancji na wykresie kołowym</h2>${donut(decisions)}
 <div class="r-main"><div><h2>Rozkład oburzenia (1–10)</h2>${$('severityChart').innerHTML}</div><div><h2>Zgłoszenia co 30 minut</h2>${$('timeChart').innerHTML}</div></div>
 <h2>Pełne listy</h2><div class="r-ranks">${rankTable('👍 Pochwaleni',good)}${rankTable('⚑ Z donosem',bad)}${rankTable('🏆 Sygnaliści',signal)}</div>
-<div class="r-page"><div class="r-stripe"></div></div>
-<h2>Akta spraw</h2><div class="r-cases">${list.map((r,i)=>`<div class="r-case" style="--c:${BAUBLES[r.category]||'#14532d'}"><div class="meta">Sprawa ${i+1} · ${escapeHtml(r.category)} · ${time(r)} · ${Number(r.severity)}/10</div><h3>${escapeHtml(r.title)}</h3>${r.target_person?`<div>Dotyczy: <b>${escapeHtml(r.target_person)}</b></div>`:''}<p>${escapeHtml(r.description)}</p><div class="meta">Zgłasza: ${escapeHtml(r.nickname||'Anonim')}</div><span class="r-stamp ${r.verdict?'v'+VERDICTS.indexOf(r.verdict):''}">${escapeHtml(r.verdict||'W TOKU')}</span></div>`).join('')||'<small>Brak zgłoszeń.</small>'}</div>
-<div class="r-foot">Od decyzji przysługuje odwołanie. Do tej samej Instancji. Która właśnie ma przerwę.</div>`;
+`;
+  const cases=list.map((r,i)=>`<div class="r-case" style="--c:${BAUBLES[r.category]||'#14532d'}"><div class="meta">Sprawa ${i+1} · ${escapeHtml(r.category)} · ${time(r)} · ${Number(r.severity)}/10</div><h3>${escapeHtml(r.title)}</h3>${r.target_person?`<div>Dotyczy: <b>${escapeHtml(r.target_person)}</b></div>`:''}<p>${escapeHtml(r.description.replace(/\n\s*\n+/g,'\n'))}</p><div class="meta">Zgłasza: ${escapeHtml(r.nickname||'Anonim')}</div><span class="r-stamp ${r.verdict?'v'+VERDICTS.indexOf(r.verdict):''}">${escapeHtml(r.verdict||'W TOKU')}</span></div>`);
+  if(!cases.length) cases.push('<div>Brak zgłoszeń.</div>');
+  cases.push('<div class="r-foot">Od decyzji przysługuje odwołanie. Do tej samej Instancji. Która właśnie ma przerwę.</div>');
+  return {page1,page2,cases};
 }
-$('reportBtn').addEventListener('click',()=>{
+function addSheet(html){
+  const sheet=document.createElement('div');
+  sheet.className='r-sheet';
+  sheet.innerHTML=`<div class="r-body">${html}</div><div class="r-num"></div>`;
+  $('report').append(sheet);
+  return sheet.firstChild;
+}
+// zmniejsza zawartość tak, żeby zawsze zmieściła się na jednej stronie
+function fit(body){
+  const MAX=1040;
+  let scale=1;
+  for(let i=0;i<8&&body.offsetHeight*scale>MAX;i++){
+    scale=Math.min(scale*.97,MAX/body.offsetHeight);
+    body.style.width=710/scale+'px'; // węższa skala = więcej miejsca w poziomie
+  }
+  body.style.transform=`scale(${scale})`;
+}
+// akta: dwie kolumny, nowa strona, gdy zabraknie miejsca
+function layoutCases(cases){
+  const heading='<div class="r-stripe"></div><h2>Akta spraw</h2>';
+  let columns, column, used;
+  const newPage=()=>{
+    const body=addSheet(heading+'<div class="r-cases"><div></div><div></div></div>');
+    columns=[...body.querySelector('.r-cases').children]; column=0; used=0;
+  };
+  newPage();
+  for(const html of cases){
+    const box=document.createElement('div');
+    box.style.display='flow-root'; box.innerHTML=html;
+    columns[column].append(box);
+    if(used&&used+box.offsetHeight>960){
+      box.remove();
+      if(column===0){column=1; used=0;} else newPage();
+      columns[column].append(box);
+    }
+    used+=box.offsetHeight;
+  }
+}
+const loadScript=src=>new Promise((resolve,reject)=>{
+  if(document.querySelector(`script[src="${src}"]`)) return resolve();
+  const el=document.createElement('script');
+  el.src=src; el.onload=resolve; el.onerror=()=>{el.remove(); reject(new Error('brak internetu?'));};
+  document.head.append(el);
+});
+async function makeReport(){
+  await loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+  await loadScript('https://cdn.jsdelivr.net/npm/jspdf@3.0.3/dist/jspdf.umd.min.js');
+  const {page1,page2,cases}=buildReport();
+  $('report').innerHTML='';
+  fit(addSheet(page1));
+  fit(addSheet(page2));
+  layoutCases(cases);
+  const sheets=[...$('report').children];
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+  for(let i=0;i<sheets.length;i++){
+    $('reportBtn').textContent=`⏳ Strona ${i+1}/${sheets.length}`;
+    fit(sheets[i].firstChild);
+    sheets[i].querySelector('.r-num').textContent=`${i+1} / ${sheets.length}`;
+    const canvas=await window.html2canvas(sheets[i],{scale:2,backgroundColor:'#ffffff',logging:false,
+      ignoreElements:el=>el.parentElement===document.body&&el.id!=='report'});
+    if(i) pdf.addPage();
+    pdf.addImage(canvas.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);
+  }
+  pdf.save('Raport Ostatniej Instancji.pdf');
+  $('report').innerHTML='';
+}
+$('reportBtn').addEventListener('click',async()=>{
   if($('liveState').textContent==='BRAK DOSTĘPU') return;
-  buildReport();
-  const title=document.title;
-  document.title='Raport Ostatniej Instancji'; // domyślna nazwa pliku PDF
-  addEventListener('afterprint',()=>{document.title=title;},{once:true});
-  window.print();
+  const button=$('reportBtn'); button.disabled=true; button.textContent='⏳ Tworzę raport…';
+  try{ await makeReport(); button.textContent='📄 Raport PDF'; }
+  catch(error){ console.error(error); button.textContent='⚠️ Nie udało się, spróbuj ponownie'; $('report').innerHTML=''; }
+  button.disabled=false;
 });
 
 window.addEventListener('hashchange',()=>location.reload());
